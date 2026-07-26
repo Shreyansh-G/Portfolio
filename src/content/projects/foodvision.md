@@ -7,6 +7,7 @@ langDot: python
 badge: "Featured"
 metrics: ["ViT: 90.4%", "EffNet: 86.3%", "~0.15s"]
 tags: [PyTorch, ViT, EfficientNet, Gradio]
+demo: "https://huggingface.co/spaces/Shreyansh6up7a/FoodVision_101"
 order: 6
 ---
 
