@@ -1,0 +1,194 @@
+---
+import { CHARACTER } from '../config';
+
+/**
+ * Hero character slot.
+ *
+ * Renders one of three ways depending on CHARACTER.mode in src/config.ts:
+ *
+ *   'svg'     — the built-in cel-shaded vector figure (default, ~4KB, no request)
+ *   'single'  — one PNG at CHARACTER.src; animated as a whole
+ *   'layered' — CHARACTER.layers[] stacked back-to-front, each with its own
+ *               wind cycle. Cut a single illustration into back-hair / body /
+ *               front-hair / coat / accessory and this looks close to Live2D.
+ *
+ * Drop art into public/ and point config at it — nothing else changes.
+ */
+const { mode, src, alt, layers } = CHARACTER;
+---
+
+<div class="hero-char" data-mode={mode} aria-hidden="true">
+  {mode === 'single' && (
+    <img class="hc-img breathe" src={src} alt={alt} decoding="async" fetchpriority="high" />
+  )}
+
+  {mode === 'layered' && (
+    <div class="hc-layers breathe">
+      {layers.map((layer, i) => (
+        <img
+          class={`hc-layer hc-l${i + 1}`}
+          src={layer.src}
+          alt=""
+          style={`--dur:${layer.duration}s; --amp:${layer.amplitude}deg; --z:${i}`}
+          decoding="async"
+        />
+      ))}
+    </div>
+  )}
+
+  {mode === 'svg' && (
+    <svg viewBox="0 0 300 640" class="hc-svg" role="img" aria-label={alt}>
+      <defs>
+        <linearGradient id="rimGold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#FFE9BE" />
+          <stop offset="45%" stop-color="#FFB865" />
+          <stop offset="100%" stop-color="#FF7A4D" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="clothLit" x1="0" y1="0" x2="1" y2="0.3">
+          <stop offset="0%" stop-color="#9B5570" />
+          <stop offset="55%" stop-color="#523347" />
+          <stop offset="100%" stop-color="#2C1C32" />
+        </linearGradient>
+        <linearGradient id="hairLit" x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0%" stop-color="#B85F78" />
+          <stop offset="50%" stop-color="#5E3650" />
+          <stop offset="100%" stop-color="#2E1C36" />
+        </linearGradient>
+        <linearGradient id="bladeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFF3DC" />
+          <stop offset="35%" stop-color="#FFB865" />
+          <stop offset="100%" stop-color="#A85A40" />
+        </linearGradient>
+
+        {/* Taishō-era textile motifs. These are traditional Japanese patterns
+            in the public domain, drawn here in the False Colour palette. */}
+
+        {/* ichimatsu — checkerboard, the classic haori pattern */}
+        <pattern id="ichimatsu" width="22" height="22" patternUnits="userSpaceOnUse">
+          <rect width="22" height="22" fill="#2C1C32" />
+          <rect width="11" height="11" fill="#5E3650" />
+          <rect x="11" y="11" width="11" height="11" fill="#5E3650" />
+        </pattern>
+
+        {/* asanoha — hemp leaf, a six-point star lattice */}
+        <pattern id="asanoha" width="20" height="34" patternUnits="userSpaceOnUse">
+          <rect width="20" height="34" fill="#B32551" />
+          <g stroke="#FF9BB8" stroke-width="1" fill="none" opacity=".55">
+            <path d="M10 0 L10 34 M0 8.5 L10 17 L20 8.5 M0 25.5 L10 17 L20 25.5" />
+            <path d="M0 0 L10 17 L0 34 M20 0 L10 17 L20 34" />
+          </g>
+        </pattern>
+
+        {/* seigaiha — overlapping waves, on the cloak lining */}
+        <pattern id="seigaiha" width="24" height="12" patternUnits="userSpaceOnUse">
+          <rect width="24" height="12" fill="#20142C" />
+          <g stroke="#77475F" stroke-width="1" fill="none" opacity=".7">
+            <path d="M-12 12 a12 12 0 0 1 24 0 M12 12 a12 12 0 0 1 24 0" />
+            <path d="M-12 12 a8 8 0 0 1 16 0 M12 12 a8 8 0 0 1 16 0" />
+            <path d="M-12 12 a4 4 0 0 1 8 0 M12 12 a4 4 0 0 1 8 0" />
+          </g>
+        </pattern>
+
+        {/* breathing-effect swirl trailing the blade */}
+        <linearGradient id="breathGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFF3DC" stop-opacity="0" />
+          <stop offset="35%" stop-color="#FFB865" stop-opacity=".75" />
+          <stop offset="70%" stop-color="#E63A6D" stop-opacity=".5" />
+          <stop offset="100%" stop-color="#E63A6D" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+
+      <g class="hair-back">
+        <path fill="#241733" d="M150 44 C 116 44, 92 70, 92 106 C 92 130, 96 150, 92 176 C 108 166, 122 160, 138 158 C 128 132, 128 96, 150 78 C 172 96, 172 132, 162 158 C 178 160, 192 166, 208 176 C 204 150, 208 130, 208 106 C 208 70, 184 44, 150 44 Z" />
+      </g>
+
+      <g class="cloak-l">
+        <path fill="#20142C" d="M112 250 C 96 300, 82 356, 64 410 C 50 452, 36 486, 16 512 C 42 504, 66 486, 84 458 C 104 426, 116 386, 124 340 Z" />
+        <path fill="url(#seigaiha)" opacity=".85" d="M112 250 C 100 296, 90 344, 76 388 C 88 372, 100 344, 110 308 Z" />
+      </g>
+      <g class="cloak-r">
+        <path fill="#1A1026" d="M186 250 C 200 302, 214 358, 232 414 C 246 456, 262 490, 284 518 C 256 510, 232 490, 214 462 C 194 430, 182 388, 176 340 Z" />
+      </g>
+
+      <g fill="#26192E">
+        <path d="M128 420 C 124 470, 122 526, 124 578 L 148 578 C 148 526, 149 470, 152 424 Z" />
+        <path d="M162 424 C 165 470, 166 526, 166 578 L 190 578 C 192 526, 190 470, 186 420 Z" />
+        <path fill="#180F20" d="M120 570 h32 v34 h-38 a6 6 0 0 1 -6 -6 v-22 a6 6 0 0 1 6 -6 Z" />
+        <path fill="#180F20" d="M162 570 h32 a6 6 0 0 1 6 6 v22 a6 6 0 0 1 -6 6 h-38 Z" />
+        <rect x="112" y="580" width="40" height="4" fill="#8A5070" />
+        <rect x="156" y="580" width="40" height="4" fill="#5E3A50" />
+      </g>
+
+      <g class="torso">
+        <path fill="url(#clothLit)" d="M150 156 C 168 156, 184 164, 192 178 C 199 191, 200 214, 197 246 C 195 268, 192 288, 189 306 L 111 306 C 108 288, 105 268, 103 246 C 100 214, 101 191, 108 178 C 116 164, 132 156, 150 156 Z" />
+        <path fill="url(#ichimatsu)" d="M111 300 L 189 300 C 196 340, 201 382, 202 424 C 203 444, 200 460, 194 472 C 174 480, 126 480, 106 472 C 100 460, 97 444, 98 424 C 99 382, 104 340, 111 300 Z" />
+        <path fill="#77475F" d="M111 300 C 104 340, 99 382, 98 424 C 97 444, 100 460, 106 472 C 110 460, 112 444, 113 424 C 115 384, 119 342, 124 302 Z" />
+        <g stroke="#180F20" stroke-width="2" fill="none" opacity=".8">
+          <path d="M136 306 C 134 350, 133 400, 134 462" />
+          <path d="M158 306 C 160 350, 162 400, 162 464" />
+          <path d="M178 306 C 182 348, 186 396, 188 456" />
+        </g>
+        <g class="sash">
+          <rect x="103" y="290" width="94" height="20" fill="url(#asanoha)" />
+          <rect x="103" y="290" width="94" height="6" fill="#E85A7C" />
+          <path fill="url(#asanoha)" d="M190 300 C 208 312, 224 330, 232 352 C 218 344, 202 328, 190 314 Z" />
+        </g>
+        <path fill="#4A2C42" d="M124 168 L 140 162 L 178 286 L 162 292 Z" />
+        <circle cx="152" cy="228" r="7" fill="#FFB865" />
+        <circle cx="152" cy="228" r="3" fill="#A85A40" />
+        <path fill="#30203C" d="M108 178 C 96 194, 89 222, 88 258 C 87 286, 89 308, 93 324 L 112 320 C 108 304, 106 284, 107 260 C 108 230, 113 204, 121 188 Z" />
+        <path fill="#2A1A34" d="M192 178 C 204 194, 211 220, 212 254 C 213 280, 211 300, 207 316 L 189 312 C 193 298, 195 280, 194 256 C 193 228, 188 204, 180 188 Z" />
+        <rect x="88" y="296" width="26" height="8" fill="#8A5070" />
+        <rect x="188" y="292" width="24" height="8" fill="#563246" />
+      </g>
+
+      <g>
+        <path fill="#28192F" d="M136 128 h28 v34 h-28 Z" />
+        <ellipse cx="150" cy="98" rx="37" ry="42" fill="#33203A" />
+        <path fill="#5E3A50" d="M117 104 C 116 122, 124 136, 138 142 C 132 130, 128 116, 128 100 Z" />
+        <path fill="#523347" d="M120 96 C 114 96, 112 106, 116 114 C 120 118, 124 114, 124 104 Z" />
+        <path fill="url(#hairLit)" d="M150 40 C 112 40, 88 68, 88 106 C 88 116, 90 124, 92 130 C 96 116, 104 104, 116 96 C 112 82, 120 68, 134 62 C 130 72, 132 80, 138 86 C 152 76, 172 74, 186 80 C 176 84, 168 92, 164 102 C 178 100, 192 106, 200 118 C 206 128, 210 118, 210 106 C 210 68, 188 40, 150 40 Z" />
+        <g fill="#D4728F" opacity=".75">
+          <path d="M116 96 C 108 108, 102 124, 100 140 C 106 124, 114 110, 122 100 Z" />
+          <path d="M134 62 C 126 72, 122 84, 122 94 C 126 82, 132 72, 140 66 Z" />
+        </g>
+      </g>
+
+      <g class="hair-tail">
+        <path fill="#2A1834" d="M196 108 C 226 104, 256 96, 284 82 C 262 106, 234 122, 204 130 C 214 138, 222 148, 226 160 C 208 150, 190 144, 174 142 C 182 130, 190 118, 196 108 Z" />
+        <path fill="#5E3650" opacity=".8" d="M196 108 C 222 104, 248 96, 270 86 C 250 102, 226 114, 202 120 Z" />
+      </g>
+
+      {/* breathing effect — a swirl trailing the blade */}
+      <g class="breath">
+        <path fill="url(#breathGrad)" d="
+          M92 330
+          C 62 366, 48 414, 56 462
+          C 62 500, 78 532, 100 556
+          C 78 526, 68 490, 70 452
+          C 72 410, 82 366, 100 336 Z" />
+        <path fill="url(#breathGrad)" opacity=".6" d="
+          M92 348
+          C 70 380, 60 420, 66 458
+          C 70 486, 80 510, 96 530
+          C 82 506, 76 478, 78 448
+          C 80 414, 86 380, 98 354 Z" />
+      </g>
+
+      <g>
+        <rect x="80" y="316" width="18" height="7" rx="2" fill="#8A5070" />
+        <rect x="85" y="286" width="9" height="32" rx="3" fill="#4A2C42" />
+        <path d="M86.5 323 h7 L 91 596 h-3 Z" fill="url(#bladeGrad)" />
+        <rect x="88.5" y="330" width="1.6" height="250" fill="#FFF3DC" opacity=".85" />
+      </g>
+
+      <g fill="none" stroke="url(#rimGold)" stroke-linecap="round">
+        <path stroke-width="3.4" d="M116 62 C 98 78, 89 96, 88 118" />
+        <path stroke-width="3" d="M117 104 C 116 124, 124 138, 138 144" />
+        <path stroke-width="3.6" d="M108 178 C 97 196, 90 224, 89 258 C 88 284, 90 306, 93 322" />
+        <path stroke-width="3.2" d="M111 300 C 104 340, 99 384, 98 426 C 97 446, 100 462, 106 474" />
+        <path stroke-width="2.6" d="M124 574 C 120 584, 116 592, 114 600" />
+      </g>
+    </svg>
+  )}
+</div>

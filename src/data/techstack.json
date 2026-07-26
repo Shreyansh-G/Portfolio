@@ -1,0 +1,149 @@
+[
+  {
+    "id": "languages",
+    "category": "Languages",
+    "items": [
+      {
+        "name": "Python"
+      },
+      {
+        "name": "C++"
+      },
+      {
+        "name": "C"
+      },
+      {
+        "name": "TypeScript"
+      },
+      {
+        "name": "JavaScript"
+      },
+      {
+        "name": "MATLAB"
+      },
+      {
+        "name": "LaTeX"
+      }
+    ]
+  },
+  {
+    "id": "ml",
+    "category": "ML Frameworks",
+    "items": [
+      {
+        "name": "PyTorch"
+      },
+      {
+        "name": "PyTorch Geometric"
+      },
+      {
+        "name": "TensorFlow / Keras"
+      },
+      {
+        "name": "Scikit-learn"
+      },
+      {
+        "name": "Hugging Face"
+      },
+      {
+        "name": "OpenCV"
+      }
+    ]
+  },
+  {
+    "id": "genai",
+    "category": "Generative AI",
+    "items": [
+      {
+        "name": "LangGraph"
+      },
+      {
+        "name": "ChromaDB"
+      },
+      {
+        "name": "Retrieval-Augmented Generation"
+      },
+      {
+        "name": "Gemini API"
+      },
+      {
+        "name": "OpenAI API"
+      },
+      {
+        "name": "Vector Search"
+      }
+    ]
+  },
+  {
+    "id": "modelling",
+    "category": "Modelling",
+    "items": [
+      {
+        "name": "Transformers"
+      },
+      {
+        "name": "Mamba / State Space Models"
+      },
+      {
+        "name": "Graph Neural Networks"
+      },
+      {
+        "name": "BERT"
+      },
+      {
+        "name": "Node2Vec"
+      },
+      {
+        "name": "Time-Series Modelling"
+      }
+    ]
+  },
+  {
+    "id": "web",
+    "category": "Web & Backend",
+    "items": [
+      {
+        "name": "React"
+      },
+      {
+        "name": "React Native"
+      },
+      {
+        "name": "Node.js / Express"
+      },
+      {
+        "name": "MongoDB"
+      },
+      {
+        "name": "MySQL"
+      },
+      {
+        "name": "REST APIs"
+      }
+    ]
+  },
+  {
+    "id": "tools",
+    "category": "Tools & Platforms",
+    "items": [
+      {
+        "name": "Git / GitHub"
+      },
+      {
+        "name": "Google Earth Engine"
+      },
+      {
+        "name": "AWS"
+      },
+      {
+        "name": "Firebase"
+      },
+      {
+        "name": "Vercel / Netlify"
+      },
+      {
+        "name": "Postman"
+      }
+    ]
+  }
+]

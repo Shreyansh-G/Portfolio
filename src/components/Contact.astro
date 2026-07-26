@@ -1,0 +1,36 @@
+---
+import { SITE, LINKS } from '../config';
+import SectionHead from './SectionHead.astro';
+
+const rows = [
+  { label: 'Email', value: LINKS.email, href: `mailto:${LINKS.email}`, note: 'Best for collaborations' },
+  { label: 'GitHub', value: 'Shreyansh-G', href: LINKS.github, note: '26 public repositories' },
+  { label: 'LinkedIn', value: 'shreyansh-gupta', href: LINKS.linkedin, note: 'Professional' },
+  { label: 'Kaggle', value: 'shreyanshgupta007', href: LINKS.kaggle, note: '4 notebooks · 9 badges' },
+  { label: 'Résumé', value: 'Download PDF', href: SITE.resume, note: 'Full academic & work history' },
+];
+---
+
+<section id="contact">
+  <div class="container">
+    <SectionHead
+      label="Contact"
+      title="Get in Touch"
+      index="07"
+      sub="Open to research collaborations, internships and engineering roles."
+    />
+
+    <ul class="contact-list">
+      {rows.map((row) => (
+        <li>
+          <a href={row.href} target={row.href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener">
+            <span class="ct-label">{row.label}</span>
+            <span class="ct-value">{row.value}</span>
+            <span class="ct-note">{row.note}</span>
+            <span class="ct-arrow">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

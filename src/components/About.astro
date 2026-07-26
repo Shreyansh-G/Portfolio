@@ -1,0 +1,76 @@
+---
+import { inlineMd } from '../utils/inline-md';
+import SectionHead from './SectionHead.astro';
+
+const education = [
+  { label: 'B.Tech, Electronics & Communication', place: 'NIT Patna', score: 'CGPA 8.38', year: '2023 — 2027' },
+  { label: 'Senior Secondary', place: 'D.A.V. Public School, RBTSJ', score: '95.0%', year: '2022' },
+  { label: 'Secondary', place: 'D.A.V. Public School, RBTSJ', score: '94.67%', year: '2020' },
+];
+
+const focus = [
+  'Machine Learning',
+  'Graph Learning',
+  'Computer Vision',
+  'Remote Sensing',
+  'React / TypeScript',
+  'C++ / Algorithms',
+];
+
+const standfirst =
+  'Electronics and Communication undergraduate at NIT Patna, working across machine learning research and full-stack engineering.';
+
+const body = [
+  'My research combines **graph structure with language models**. At the BioML Lab I co-authored a **MIND 2025** paper fusing BERT text embeddings with Node2Vec citation-graph embeddings, reaching **90.56% accuracy** on the ACL Citation Sentiment Corpus.',
+  'For an **ISRO-sponsored** minor project I built Transformer and **Mamba–Transformer** architectures to classify winter wheat growth stages from Sentinel-1 SAR and Sentinel-2 optical time series, benchmarking eight models across 204 fields in Bihar.',
+  'I also build and ship. **Paridhi** is a civic-infrastructure PWA with a LangGraph discovery agent and zero-token semantic search — it took a six-person team I led to the **India Innovates 2026** national finals. **MiniStream** is a full-stack MERN streaming app. Both are deployed and public.',
+];
+---
+
+<section id="about">
+  <div class="container">
+    <SectionHead label="About" title="Profile" index="01" />
+
+    <div class="editorial">
+      <div class="ed-main">
+        <p class="standfirst">{standfirst}</p>
+        {body.map((para) => <p class="ed-body" set:html={inlineMd(para)} />)}
+      </div>
+
+      <aside class="ed-side">
+        <div class="ed-block">
+          <h3 class="ed-label">Education</h3>
+          <table class="ledger">
+            <tbody>
+              {education.map((row) => (
+                <tr>
+                  <td class="lg-year">{row.year}</td>
+                  <td>
+                    <span class="lg-title">{row.label}</span>
+                    <span class="lg-sub">{row.place}</span>
+                  </td>
+                  <td class="lg-score">{row.score}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ed-block">
+          <h3 class="ed-label">Focus</h3>
+          <ul class="focus-list">
+            {focus.map((f) => <li>{f}</li>)}
+          </ul>
+        </div>
+
+        <div class="ed-block">
+          <h3 class="ed-label">Also</h3>
+          <p class="ed-note">
+            Member, Team Gray Interface — HackSlash AI/ML Group, NIT Patna, since 2023.
+            Six-time hackathon qualifier. GSSoC 2024 open-source contributor.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

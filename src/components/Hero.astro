@@ -1,0 +1,57 @@
+---
+import { SITE, HERO, LINKS } from '../config';
+import { inlineMd } from '../utils/inline-md';
+import HeroCharacter from './HeroCharacter.astro';
+---
+
+<section id="hero">
+  <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+
+  <HeroCharacter />
+
+  <div class="hero-copy">
+    <div class="hero-eyebrow">{SITE.tagline}</div>
+
+    <h1 class="hero-name">
+      <span>{HERO.firstName}</span><span class="name-accent">{HERO.lastName}</span>
+    </h1>
+
+    <div class="hero-rule"></div>
+
+    <div class="hero-subtitle-wrap">
+      <span class="subtitle-prefix">{HERO.subtitlePrefix}</span><span
+        id="typed-text"
+        class="typed-highlight"
+        data-phrases={JSON.stringify(HERO.typedPhrases)}></span><span class="cursor-blink">|</span>
+    </div>
+
+    <p class="hero-bio" set:html={inlineMd(HERO.bio)} />
+
+    <div class="hero-chips">
+      {HERO.chips.map((chip) => (
+        <div class="chip">
+          <span class={`chip-num${chip.countUp ? ' counter' : ''}`} data-target={chip.countUp ? chip.num : undefined}>
+            {chip.countUp ? '0' : chip.num}
+          </span>
+          {chip.plus && <span class="chip-plus">+</span>}
+          <span class="chip-label">{chip.label}</span>
+        </div>
+      ))}
+    </div>
+
+    <div class="hero-ctas">
+      <a href={SITE.resume} target="_blank" rel="noopener" class="btn-primary">Download Résumé ↓</a>
+      <a href="#projects" class="btn-secondary">View Projects</a>
+      <a href={`mailto:${LINKS.email}`} class="btn-ghost">Email Me</a>
+    </div>
+
+    {/* Location and graduation date are the two things recruiters filter on
+        first, and neither appeared anywhere on the page before. */}
+    <p class="hero-availability">
+      <span class="ha-dot" aria-hidden="true"></span>
+      {SITE.availability} · {SITE.location} · Graduating {SITE.graduation}
+    </p>
+  </div>
+
+  <div class="hero-scroll" aria-hidden="true"><span></span></div>
+</section>

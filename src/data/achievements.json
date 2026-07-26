@@ -1,0 +1,47 @@
+[
+  {
+    "id": "publications",
+    "title": "Two Accepted Papers",
+    "body": "**MIND 2025** on citation-aware sentiment analysis, and **IEEE MIGARS 2026** on crop phenology classification."
+  },
+  {
+    "id": "amazon-ml-summer-school",
+    "title": "Amazon ML Summer School 2025",
+    "body": "Selected among the top **3,000 of 60,000+** applicants for Amazon's national machine learning training programme."
+  },
+  {
+    "id": "amazon-ml-challenge",
+    "title": "Amazon ML Challenge 2025",
+    "body": "A separate Amazon competition with its own problem statement. Ranked **under 800** of **80,000+** participants, peak live rank **43**."
+  },
+  {
+    "id": "competitive-programming",
+    "title": "Competitive Programming",
+    "body": "**400+** problems solved on LeetCode (rating **1718**) · CodeChef **2-Star** · Codeforces Specialist."
+  },
+  {
+    "id": "hackathons",
+    "title": "Three National Finals",
+    "body": "Qualified for **India Innovates 2026**, **ScrollHacks** and **Hack This Fall** — best performance **Top 16** at ScrollHacks."
+  },
+  {
+    "id": "exams",
+    "title": "Competitive Examinations",
+    "body": "**GATE DA 2026** AIR 5,262 · **JEE Advanced 2023** AIR 17,222 · JEE Main AIR 19,582."
+  },
+  {
+    "id": "isro",
+    "title": "ISRO-Sponsored Research",
+    "body": "Minor project sponsored by **RAC-S, ISRO** on crop phenology from Sentinel-1 and Sentinel-2 time series."
+  },
+  {
+    "id": "atf-fellowship",
+    "title": "ATF Fellowship",
+    "body": "Selected among the top **450 of 20,000+** applicants for Stage 2."
+  },
+  {
+    "id": "hackslash",
+    "title": "HackSlash AI/ML Group",
+    "body": "Member of **Team Gray Interface**, HackSlash AI/ML Group at NIT Patna since 2023."
+  }
+]

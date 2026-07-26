@@ -1,0 +1,43 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# build output
+dist/
+.astro/
+.output/
+
+# netlify
+.netlify/
+
+# env
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# scratch resume extraction — contains phone number, not a site asset
+resume_extracted.txt
+
+# Source document used to write the IIT Roorkee entry. Kept out of the repo by
+# default — move it to public/ and link it if you want it published.
+Internship_Report.pdf
+
+# Local backup of source documents (internship report, resume). Never publish.
+Portfolio_Docs/
+
+# netlify CLI local link state
+.netlify/

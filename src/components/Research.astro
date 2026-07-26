@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import { SITE } from '../config';
+import { inlineMd } from '../utils/inline-md';
+import SectionHead from './SectionHead.astro';
+
+const papers = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const notebooks = await getCollection('kaggle');
+---
+
+<section id="research">
+  <div class="container">
+    <SectionHead
+      label="Publications"
+      title="Research"
+      index="03"
+      sub="Peer-reviewed work and ongoing studies."
+    />
+
+    <ol class="pub-list">
+      {papers.map((paper, i) => (
+        <li class="pub">
+          <span class="pub-num">{String(i + 1).padStart(2, '0')}</span>
+          <div class="pub-body">
+            <div class="pub-meta">
+              <span class="pub-venue">{paper.data.venue}</span>
+              <span class={`pub-state ${paper.data.status}`}>{paper.data.statusLabel}</span>
+            </div>
+            <h3 class="pub-title">{paper.data.title}</h3>
+            <p class="pub-authors">
+              {paper.data.authors.map((name, j) => (
+                <>
+                  {j > 0 && ', '}
+                  {name === SITE.author ? <strong>{name}</strong> : name}
+                </>
+              ))}
+              {paper.data.affiliation && <span class="pub-affil"> · {paper.data.affiliation}</span>}
+            </p>
+            <p class="pub-abstract" set:html={inlineMd(paper.data.abstract)} />
+            {paper.data.tags.length > 0 && <p class="pub-keys">{paper.data.tags.join(' · ')}</p>}
+            {paper.data.link && (
+              <a href={paper.data.link} class="pub-link" target="_blank" rel="noopener">Repository →</a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div class="sub-block">
+      <h3 class="ed-label">Kaggle Notebooks</h3>
+      <ul class="nb-list">
+        {notebooks.map((nb) => (
+          <li>
+            <a href={nb.data.link} target="_blank" rel="noopener">
+              <span class="nb-title">{nb.data.title}</span>
+              <span class="nb-desc">{nb.data.body}</span>
+              <span class="nb-score">{nb.data.score}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

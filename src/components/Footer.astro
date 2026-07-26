@@ -1,0 +1,28 @@
+---
+import { SITE, LINKS } from '../config';
+
+const year = new Date().getFullYear();
+
+const links = [
+  { href: LINKS.github, label: 'GitHub' },
+  { href: LINKS.kaggle, label: 'Kaggle' },
+  { href: LINKS.linkedin, label: 'LinkedIn' },
+  { href: SITE.resume, label: 'Résumé' },
+];
+---
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">{SITE.name}</div>
+    <p class="footer-tagline">{SITE.tagline}</p>
+    <div class="footer-links">
+      {links.map((link, i) => (
+        <>
+          {i > 0 && <span>·</span>}
+          <a href={link.href} target="_blank" rel="noopener">{link.label}</a>
+        </>
+      ))}
+    </div>
+    <p class="footer-copy">© {year} {SITE.name} · Built with Astro & Three.js</p>
+  </div>
+</footer>

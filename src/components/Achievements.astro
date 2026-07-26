@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import { inlineMd } from '../utils/inline-md';
+import SectionHead from './SectionHead.astro';
+
+const achievements = await getCollection('achievements');
+---
+
+<section id="achievements">
+  <div class="container">
+    <SectionHead label="Record" title="Achievements" index="06" />
+
+    <ul class="ach-list">
+      {achievements.map((a) => (
+        <li class="ach">
+          <h3 class="ach-title">{a.data.title}</h3>
+          <p class="ach-body" set:html={inlineMd(a.data.body)} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import { inlineMd } from '../utils/inline-md';
+import SectionHead from './SectionHead.astro';
+
+const roles = (await getCollection('experience')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<section id="experience">
+  <div class="container">
+    <SectionHead label="Work" title="Experience" index="02" />
+
+    <div class="ledger-list">
+      {roles.map((role) => (
+        <article class="entry">
+          <div class="entry-gutter">
+            <span class="entry-date">{role.data.date}</span>
+            <span class={`entry-kind ${role.data.roleClass}`}>{role.data.role}</span>
+          </div>
+
+          <div class="entry-body">
+            <h3 class="entry-title">{role.data.title}</h3>
+            <p class="entry-org">
+              {role.data.company}{role.data.subtitle && <span class="entry-sub"> — {role.data.subtitle}</span>}
+            </p>
+            <ul class="entry-points">
+              {role.data.bullets.map((b) => <li set:html={inlineMd(b)} />)}
+            </ul>
+            {role.data.tags.length > 0 && (
+              <p class="entry-tags">{role.data.tags.join(' · ')}</p>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

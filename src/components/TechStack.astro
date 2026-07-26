@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHead from './SectionHead.astro';
+
+const categories = await getCollection('techstack');
+
+// Self-assessed percentage bars claimed a precision that does not exist and
+// made this the tallest section on the page. Names only now — a reader scans
+// for whether a tool is present, not for a number you assigned yourself.
+const extras = [
+  'Pandas', 'NumPy', 'SciPy', 'Matplotlib', 'Seaborn', 'TensorBoard',
+  'Gradio', 'Streamlit', 'Flask', 'FastAPI', 'REST APIs', 'MySQL',
+  'Rasterio', 'GeoPandas', 'MATLAB', 'LaTeX', 'Tailwind', 'Vite', 'Astro',
+];
+---
+
+<section id="techstack">
+  <div class="container">
+    <SectionHead label="Tooling" title="Tech Stack" index="05" />
+
+    <div class="stack-grid">
+      {categories.map((cat) => (
+        <div class="stack-col">
+          <h3 class="ed-label">{cat.data.category}</h3>
+          <ul class="stack-list">
+            {cat.data.items.map((item) => <li>{item.name}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <div class="stack-extras">
+      <h3 class="ed-label">Also</h3>
+      <p>{extras.join(' · ')}</p>
+    </div>
+  </div>
+</section>

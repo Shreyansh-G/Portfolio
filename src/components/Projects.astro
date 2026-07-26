@@ -1,0 +1,66 @@
+---
+import { getCollection, render } from 'astro:content';
+import { LINKS, PROJECT_FILTERS } from '../config';
+import SectionHead from './SectionHead.astro';
+
+const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+const projects = await Promise.all(
+  entries.map(async (entry) => ({
+    data: entry.data,
+    Content: (await render(entry)).Content,
+  })),
+);
+
+// The first two run wide. Asymmetry is the point — a uniform grid of nine
+// identical cards is what made this read as generated.
+const FEATURED = 2;
+---
+
+<section id="projects">
+  <div class="container">
+    <SectionHead label="Selected Work" title="Projects" index="04" />
+
+    <div class="filter-bar" role="group" aria-label="Filter projects by category">
+      {PROJECT_FILTERS.map((f, i) => (
+        <button class={`fbn${i === 0 ? ' active' : ''}`} data-f={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {f.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="proj-grid" id="proj-grid">
+      {projects.map(({ data, Content }, i) => (
+        <article class={`proj${i < FEATURED ? ' proj-wide' : ''}`} data-cat={data.cat}>
+          <div class="proj-head">
+            <span class="proj-num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="proj-lang">{data.lang}</span>
+            {data.badge && <span class="proj-badge">{data.badge}</span>}
+          </div>
+
+          <h3 class="proj-title">{data.title}</h3>
+          <div class="proj-desc"><Content /></div>
+
+          {data.metrics.length > 0 && (
+            <dl class="proj-metrics">
+              {data.metrics.map((m) => <dd>{m}</dd>)}
+            </dl>
+          )}
+
+          {data.tags.length > 0 && <p class="proj-tags">{data.tags.join(' · ')}</p>}
+
+          <div class="proj-links">
+            {data.repo && <a href={data.repo} target="_blank" rel="noopener">Source →</a>}
+            {data.demo && (
+              <a href={data.demo} target="_blank" rel="noopener" class="is-demo">{data.demoLabel} ↗</a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p class="more-link">
+      <a href={LINKS.githubRepos} target="_blank" rel="noopener">All repositories on GitHub ↗</a>
+    </p>
+  </div>
+</section>
