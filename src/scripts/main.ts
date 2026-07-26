@@ -9,12 +9,12 @@
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ── Hero scene ───────────────────────────────────────────────────────
-   2D canvas, ~5KB. It renders one static frame under reduced-motion rather
-   than being skipped entirely, so the composition still reads. */
+   The backdrop is now layered artwork rather than a painted canvas, so the
+   only script it needs is the cursor parallax. It no-ops under reduced-motion
+   and on coarse pointers, where the scene simply sits still. */
 const heroSection = document.getElementById('hero');
-const heroCanvas = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
-if (heroSection && heroCanvas) {
-  import('./hero-scene').then(({ initHeroScene }) => initHeroScene(heroSection, heroCanvas));
+if (heroSection && document.getElementById('hero-scene')) {
+  import('./hero-parallax').then(({ initHeroParallax }) => initHeroParallax(heroSection));
 }
 
 /* ── Page-wide orbital field ──────────────────────────────────────────
@@ -177,35 +177,9 @@ filterButtons.forEach((btn) => {
 });
 
 
-/* ── Character parallax ──────────────────────────────────────────────
-   The figure drifts against the canvas sky on pointer move. Deliberately
-   small (12px max) — enough to add depth, not enough to look like it's
-   sliding around. Skipped on touch, where there is no hover to track. */
-const heroChar = document.querySelector<HTMLElement>('.hero-char');
-
-if (heroSection && heroChar && !prefersReducedMotion && window.matchMedia('(pointer: fine)').matches) {
-  let charTicking = false;
-
-  heroSection.addEventListener(
-    'mousemove',
-    (e) => {
-      if (charTicking) return;
-      charTicking = true;
-      requestAnimationFrame(() => {
-        const r = heroSection.getBoundingClientRect();
-        const dx = (e.clientX - r.left - r.width / 2) / (r.width / 2);
-        const dy = (e.clientY - r.top - r.height / 2) / (r.height / 2);
-        heroChar.style.transform = `translate3d(${-dx * 12}px, ${-dy * 8}px, 0)`;
-        charTicking = false;
-      });
-    },
-    { passive: true },
-  );
-
-  heroSection.addEventListener('mouseleave', () => {
-    heroChar.style.transform = '';
-  });
-}
+/* The figure's parallax now comes from hero-parallax.ts, which drives it and
+   the scenery from one shared pair of custom properties. Transforming the
+   figure here as well would compound with its wrapper and double the travel. */
 
 /* ── Smooth scroll ───────────────────────────────────────────────────── */
 document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {

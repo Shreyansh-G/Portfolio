@@ -126,7 +126,7 @@ section + section { border-top: 1px solid var(--rule-soft); }
   padding: calc(var(--nav-h) + 3rem) 0 5rem;
   overflow: hidden; border-top: 0;
 }
-.hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+/* The painted hero canvas was replaced by the layered scene in HeroScene.astro. */
 
 .hero-char {
   position: absolute; z-index: 3; bottom: 0; right: -2%;
@@ -466,7 +466,7 @@ footer { position: relative; z-index: 2; border-top: 1px solid var(--rule); padd
 /* Print: recruiters do save portfolios to PDF. Drop the canvases and the
    character, force ink-on-paper, and expose link targets. */
 @media print {
-  #orbital-field, .hero-canvas, .hero-char, .hero-scroll, #navbar, .filter-bar { display: none !important; }
+  #orbital-field, .scene, .scene-figure, .hero-scroll, #navbar, .filter-bar { display: none !important; }
   body { background: #fff !important; color: #000 !important; }
   section { padding: 1.2rem 0 !important; border-top: 1px solid #ccc !important; page-break-inside: avoid; }
   .hero-name, .sec-title, .entry-title, .pub-title, .proj-title, .ach-title { color: #000 !important; }

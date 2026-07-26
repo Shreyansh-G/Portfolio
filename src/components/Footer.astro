@@ -23,6 +23,30 @@ const links = [
         </>
       ))}
     </div>
-    <p class="footer-copy">© {year} {SITE.name} · Built with Astro & Three.js</p>
+    <p class="footer-copy">© {year} {SITE.name} · Built with Astro</p>
+
+    {/* CC BY 4.0 requires crediting the creator, linking the licence, and
+        saying that the work was changed. All three are here. */}
+    <p class="footer-credit">
+      Hero artwork by <a href="https://rive.app/marketplace/6956-13372-final-fantasy/" target="_blank" rel="noopener">Alexander&nbsp;Plaks</a>,
+      licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC&nbsp;BY&nbsp;4.0</a>.
+      Layers extracted and re-animated.
+    </p>
   </div>
 </footer>
+
+<style>
+  .footer-credit {
+    margin-top: .5rem;
+    font-family: var(--f-mono);
+    font-size: .58rem;
+    letter-spacing: .04em;
+    color: var(--text-3);
+  }
+  .footer-credit a {
+    color: var(--text-2);
+    border-bottom: 1px solid var(--rule-soft);
+    transition: color var(--t), border-color var(--t);
+  }
+  .footer-credit a:hover { color: var(--gold); border-color: var(--gold); }
+</style>

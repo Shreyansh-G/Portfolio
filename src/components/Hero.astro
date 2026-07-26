@@ -1,13 +1,14 @@
 ---
 import { SITE, HERO, LINKS } from '../config';
 import { inlineMd } from '../utils/inline-md';
-import HeroCharacter from './HeroCharacter.astro';
+import HeroScene from './HeroScene.astro';
 ---
 
 <section id="hero">
-  <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
-
-  <HeroCharacter />
+  {/* Replaces the painted 2D canvas that used to back the hero. The rest of
+      the page keeps its theme — the orbital field still carries the palette
+      down behind every section below this one. */}
+  <HeroScene />
 
   <div class="hero-copy">
     <div class="hero-eyebrow">{SITE.tagline}</div>

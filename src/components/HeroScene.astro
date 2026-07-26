@@ -1,0 +1,134 @@
+---
+import { HERO_SCENE } from '../config';
+import HeroCharacter from './HeroCharacter.astro';
+
+/**
+ * Layered festival backdrop for the hero, with depth-scaled cursor parallax.
+ *
+ * Each layer carries a `--d` depth. The script sets `--mx`/`--my` once per
+ * frame on the scene root and CSS multiplies them by each layer's own depth,
+ * so a pointer move costs one style write rather than one per layer.
+ *
+ * Layers are listed back to front; `z` is only needed where the source order
+ * is not the paint order.
+ */
+const layers = [
+  { src: 'sky',             d: 0.02, css: 'inset:0; width:100%; height:100%; object-fit:cover;' },
+  { src: 'town',            d: 0.05, css: 'top:-1%;  right:-2%; width:82%;' },
+  { src: 'clouds-far',      d: 0.10, css: 'bottom:17%; right:-4%; width:78%;' },
+  { src: 'town-far',        d: 0.14, css: 'bottom:7%;  right:0;   width:100%;' },
+  { src: 'clouds-teal',     d: 0.16, css: 'top:34%;  left:23%;  width:26%;' },
+  { src: 'pagoda',          d: 0.20, css: 'top:29%;  left:31%;  width:13%;' },
+  { src: 'trees',           d: 0.26, css: 'bottom:1%;  left:-5%;  width:25%;' },
+  { src: 'lantern-sky',     d: 0.32, css: 'top:7%;   left:47%;  width:4.5%;' },
+  { src: 'lantern-big',     d: 0.40, css: 'top:13%;  left:5%;   width:10%;' },
+  { src: 'lantern-blue',    d: 0.50, css: 'top:3%;   right:44%; width:4%;' },
+  { src: 'lantern-banner',  d: 0.56, css: 'top:0;    right:31%; width:6%;' },
+  { src: 'lantern-col',     d: 0.62, css: 'top:0;    right:21%; width:3.5%;' },
+  { src: 'lantern-sm',      d: 0.66, css: 'top:17%;  right:36%; width:2.6%;' },
+  { src: 'lantern-cluster', d: 0.72, css: 'top:0;    right:13%; width:5%;' },
+  { src: 'lantern-hang',    d: 0.82, css: 'top:0;    right:5%;  width:3%;' },
+];
+
+const fig = HERO_SCENE.figure;
+---
+
+<div class="scene" id="hero-scene" aria-hidden="true">
+  {layers.map((l, i) => (
+    <img
+      class="scene-l"
+      src={`/hero/${l.src}.webp`}
+      alt=""
+      loading="eager"
+      decoding="async"
+      fetchpriority={i < 5 ? 'high' : 'low'}
+      style={`--d:${l.d}; ${l.css}`}
+    />
+  ))}
+
+  {/* Knocks the artwork back on the left so the headline stays legible over it. */}
+  <div class="scene-scrim"></div>
+</div>
+
+<div
+  class="scene-figure"
+  style={`--d:${fig.depth}; width:${fig.width}%; right:${fig.right}%; bottom:${fig.bottom}%;`}
+>
+  {fig.src ? <img src={fig.src} alt={fig.alt} decoding="async" /> : <HeroCharacter />}
+</div>
+
+<style>
+  .scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .scene-l {
+    position: absolute;
+    display: block;
+    height: auto;
+    will-change: transform;
+    /* --mx/--my are set on #hero by the parallax script and inherit down; the
+       fallbacks mean the scene composes correctly with JS disabled. */
+    transform: translate3d(calc(var(--mx, 0px) * var(--d)), calc(var(--my, 0px) * var(--d)), 0);
+    /* Fades in as each layer decodes, so no half-drawn scene flashes. */
+    opacity: 0;
+    animation: sceneIn 0.9s var(--ease) forwards;
+  }
+
+  @keyframes sceneIn {
+    to { opacity: 1; }
+  }
+
+  .scene-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(20,14,24,.94) 0%, rgba(20,14,24,.72) 38%, rgba(20,14,24,.12) 68%, rgba(20,14,24,0) 100%),
+      linear-gradient(0deg, var(--bg-0) 0%, rgba(20,14,24,0) 34%);
+  }
+
+  .scene-figure {
+    position: absolute;
+    z-index: 2;
+    will-change: transform;
+    /* --mx/--my are set on #hero by the parallax script and inherit down; the
+       fallbacks mean the scene composes correctly with JS disabled. */
+    transform: translate3d(calc(var(--mx, 0px) * var(--d)), calc(var(--my, 0px) * var(--d)), 0);
+  }
+
+  .scene-figure :global(img),
+  .scene-figure :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* The fallback SVG figure positions itself against the hero. Inside this
+     wrapper that would double up, so its own placement is neutralised and the
+     wrapper alone decides where the figure sits. */
+  .scene-figure :global(.hero-char) {
+    position: static;
+    width: 100%;
+    height: auto;
+    right: auto;
+    bottom: auto;
+    transition: none;
+  }
+
+  /* Below the fold-ish widths the figure crowds the copy, so it steps back. */
+  @media (max-width: 900px) {
+    .scene-figure { width: 46% !important; right: -4% !important; opacity: .5; }
+    .scene-scrim {
+      background:
+        linear-gradient(90deg, rgba(20,14,24,.95) 0%, rgba(20,14,24,.86) 55%, rgba(20,14,24,.6) 100%),
+        linear-gradient(0deg, var(--bg-0) 0%, rgba(20,14,24,0) 40%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene-l, .scene-figure { transform: none; animation: none; opacity: 1; }
+  }
+</style>

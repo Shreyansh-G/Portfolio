@@ -90,6 +90,31 @@ export const CHARACTER = {
   ],
 } as const;
 
+/**
+ * Hero scene — a layered festival backdrop with depth-scaled cursor parallax.
+ *
+ * The artwork is adapted under CC BY 4.0; see the credit in Footer.astro. The
+ * layers were extracted from the source file and re-animated here, so the page
+ * needs no animation runtime — just images and ~40 lines of transform code.
+ *
+ * FIGURE SLOT: the source artwork's own character is only 397x553px, too small
+ * to stand at hero size, so it is left out. Drop a transparent PNG/WebP into
+ * public/hero/ and point `figure.src` at it. While `src` is empty the built-in
+ * SVG figure is used instead, so the composition is never missing its subject.
+ */
+export const HERO_SCENE = {
+  figure: {
+    src: '',
+    alt: 'Illustrated figure overlooking the skyline',
+    /** All values are % of the hero box, so the figure scales with the scene. */
+    width: 30,
+    right: 7,
+    bottom: 0,
+    /** 0 = pinned to the horizon, 1 = moves fully with the cursor. */
+    depth: 0.55,
+  },
+} as const;
+
 export const NAV_ITEMS = [
   { href: '#about', label: 'About' },
   { href: '#experience', label: 'Experience' },
