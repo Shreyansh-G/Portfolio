@@ -5,56 +5,67 @@ import HeroCharacter from './HeroCharacter.astro';
 /**
  * Layered festival backdrop for the hero, with depth-scaled cursor parallax.
  *
- * Each layer carries a `--d` depth. The script sets `--mx`/`--my` once per
- * frame on the scene root and CSS multiplies them by each layer's own depth,
- * so a pointer move costs one style write rather than one per layer.
+ * Every layer lives inside `.scene-stage`, which holds the source artwork's own
+ * 1480x749 aspect and is sized to COVER the hero — the same behaviour as
+ * `background-size: cover`, but for a stack of images. That matters: positioning
+ * each layer as a % of the hero instead made the composition pull apart on any
+ * screen that was not ~2:1, leaving a gap through the middle.
  *
- * Layers are listed back to front; `z` is only needed where the source order
- * is not the paint order.
+ * So layer coordinates below are % of the ARTWORK, not of the viewport, and they
+ * reconstruct the original composition at any window size.
+ *
+ * Each layer carries a `--d` depth. The script sets `--mx`/`--my` once per frame
+ * on the hero and CSS multiplies them by each layer's depth, so a pointer move
+ * costs one style write regardless of how many layers the scene grows to.
  */
 const layers = [
-  { src: 'sky',             d: 0.02, css: 'inset:0; width:100%; height:100%; object-fit:cover;' },
-  { src: 'town',            d: 0.05, css: 'top:-1%;  right:-2%; width:82%;' },
-  { src: 'clouds-far',      d: 0.10, css: 'bottom:17%; right:-4%; width:78%;' },
-  { src: 'town-far',        d: 0.14, css: 'bottom:7%;  right:0;   width:100%;' },
-  { src: 'clouds-teal',     d: 0.16, css: 'top:34%;  left:23%;  width:26%;' },
-  { src: 'pagoda',          d: 0.20, css: 'top:29%;  left:31%;  width:13%;' },
-  { src: 'trees',           d: 0.26, css: 'bottom:1%;  left:-5%;  width:25%;' },
-  { src: 'lantern-sky',     d: 0.32, css: 'top:7%;   left:47%;  width:4.5%;' },
-  { src: 'lantern-big',     d: 0.40, css: 'top:13%;  left:5%;   width:10%;' },
-  { src: 'lantern-blue',    d: 0.50, css: 'top:3%;   right:44%; width:4%;' },
-  { src: 'lantern-banner',  d: 0.56, css: 'top:0;    right:31%; width:6%;' },
-  { src: 'lantern-col',     d: 0.62, css: 'top:0;    right:21%; width:3.5%;' },
-  { src: 'lantern-sm',      d: 0.66, css: 'top:17%;  right:36%; width:2.6%;' },
-  { src: 'lantern-cluster', d: 0.72, css: 'top:0;    right:13%; width:5%;' },
-  { src: 'lantern-hang',    d: 0.82, css: 'top:0;    right:5%;  width:3%;' },
+  /* The full artwork. Everything below is a cut-out of a piece of THIS image,
+     placed back exactly where it already sits, so at rest the stack is
+     pixel-identical to the original. Depth only separates them once the
+     cursor moves — that is where the parallax comes from. */
+  { src: 'base',            d: 0.04, css: 'inset:0; width:100%; height:100%; object-fit:cover;' },
+
+  /* Coordinates below were recovered by template-matching each cut-out against
+     the artwork, not eyeballed, so the overlays register exactly. */
+  { src: 'clouds-teal',     d: 0.16, css: 'left:59.662%; top:36.582%; width:22.162%;' },
+  { src: 'trees',           d: 0.30, css: 'left:0%;      top:34.713%; width:23.581%;' },
+  { src: 'lantern-sky',     d: 0.40, css: 'left:52.568%; top:0%;      width:5.338%;' },
+  { src: 'lantern-banner',  d: 0.50, css: 'left:23.176%; top:18.692%; width:5.541%;' },
+  { src: 'lantern-col',     d: 0.56, css: 'left:36.081%; top:39.252%; width:3.041%;' },
+  { src: 'lantern-cluster', d: 0.64, css: 'left:26.892%; top:0%;      width:4.257%;' },
+  { src: 'lantern-hang',    d: 0.74, css: 'left:18.986%; top:0.534%;  width:3.041%;' },
 ];
 
 const fig = HERO_SCENE.figure;
 ---
 
 <div class="scene" id="hero-scene" aria-hidden="true">
-  {layers.map((l, i) => (
-    <img
-      class="scene-l"
-      src={`/hero/${l.src}.webp`}
-      alt=""
-      loading="eager"
-      decoding="async"
-      fetchpriority={i < 5 ? 'high' : 'low'}
-      style={`--d:${l.d}; ${l.css}`}
-    />
-  ))}
+  <div class="scene-stage">
+    {layers.map((l, i) => (
+      <img
+        class="scene-l"
+        src={`/hero/${l.src}.webp`}
+        alt=""
+        loading="eager"
+        decoding="async"
+        fetchpriority={i < 5 ? 'high' : 'low'}
+        style={`--d:${l.d}; ${l.css}`}
+      />
+    ))}
 
-  {/* Knocks the artwork back on the left so the headline stays legible over it. */}
+    {/* Inside the stage, so the figure scales and drifts with the artwork and
+        stays planted in the composition rather than floating over it. */}
+    <div
+      class="scene-figure"
+      style={`--d:${fig.depth}; width:${fig.width}%; left:${fig.left}%; bottom:${fig.bottom}%;`}
+    >
+      {fig.src ? <img src={fig.src} alt={fig.alt} decoding="async" /> : <HeroCharacter />}
+    </div>
+  </div>
+
+  {/* Sits on the hero, not the stage, so the headline stays legible however
+      far the artwork has been scaled up to cover. */}
   <div class="scene-scrim"></div>
-</div>
-
-<div
-  class="scene-figure"
-  style={`--d:${fig.depth}; width:${fig.width}%; right:${fig.right}%; bottom:${fig.bottom}%;`}
->
-  {fig.src ? <img src={fig.src} alt={fig.alt} decoding="async" /> : <HeroCharacter />}
 </div>
 
 <style>
@@ -65,6 +76,18 @@ const fig = HERO_SCENE.figure;
     z-index: 0;
   }
 
+  /* Cover sizing. Whichever axis is short gets driven past 100% by the other,
+     and the artwork's aspect is preserved, so there is never a gap. */
+  .scene-stage {
+    --ar: 1.976;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, calc(100svh * var(--ar)));
+    height: max(100%, calc(100vw / var(--ar)));
+  }
+
   .scene-l {
     position: absolute;
     display: block;
@@ -73,7 +96,6 @@ const fig = HERO_SCENE.figure;
     /* --mx/--my are set on #hero by the parallax script and inherit down; the
        fallbacks mean the scene composes correctly with JS disabled. */
     transform: translate3d(calc(var(--mx, 0px) * var(--d)), calc(var(--my, 0px) * var(--d)), 0);
-    /* Fades in as each layer decodes, so no half-drawn scene flashes. */
     opacity: 0;
     animation: sceneIn 0.9s var(--ease) forwards;
   }
@@ -86,16 +108,14 @@ const fig = HERO_SCENE.figure;
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(90deg, rgba(20,14,24,.94) 0%, rgba(20,14,24,.72) 38%, rgba(20,14,24,.12) 68%, rgba(20,14,24,0) 100%),
-      linear-gradient(0deg, var(--bg-0) 0%, rgba(20,14,24,0) 34%);
+      linear-gradient(90deg, rgba(20,14,24,.94) 0%, rgba(20,14,24,.74) 36%, rgba(20,14,24,.18) 66%, rgba(20,14,24,.04) 100%),
+      linear-gradient(0deg, var(--bg-0) 0%, rgba(20,14,24,.35) 22%, rgba(20,14,24,0) 46%);
   }
 
   .scene-figure {
     position: absolute;
     z-index: 2;
     will-change: transform;
-    /* --mx/--my are set on #hero by the parallax script and inherit down; the
-       fallbacks mean the scene composes correctly with JS disabled. */
     transform: translate3d(calc(var(--mx, 0px) * var(--d)), calc(var(--my, 0px) * var(--d)), 0);
   }
 
@@ -118,13 +138,14 @@ const fig = HERO_SCENE.figure;
     transition: none;
   }
 
-  /* Below the fold-ish widths the figure crowds the copy, so it steps back. */
   @media (max-width: 900px) {
-    .scene-figure { width: 46% !important; right: -4% !important; opacity: .5; }
+    /* The stage is far wider than a phone, so the figure only needs nudging
+       right and knocking back; the copy takes the rest of the frame. */
+    .scene-figure { left: 62% !important; opacity: .5; }
     .scene-scrim {
       background:
-        linear-gradient(90deg, rgba(20,14,24,.95) 0%, rgba(20,14,24,.86) 55%, rgba(20,14,24,.6) 100%),
-        linear-gradient(0deg, var(--bg-0) 0%, rgba(20,14,24,0) 40%);
+        linear-gradient(90deg, rgba(20,14,24,.95) 0%, rgba(20,14,24,.86) 55%, rgba(20,14,24,.62) 100%),
+        linear-gradient(0deg, var(--bg-0) 0%, rgba(20,14,24,0) 42%);
     }
   }
 

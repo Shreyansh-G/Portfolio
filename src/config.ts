@@ -97,21 +97,26 @@ export const CHARACTER = {
  * layers were extracted from the source file and re-animated here, so the page
  * needs no animation runtime — just images and ~40 lines of transform code.
  *
- * FIGURE SLOT: the source artwork's own character is only 397x553px, too small
- * to stand at hero size, so it is left out. Drop a transparent PNG/WebP into
- * public/hero/ and point `figure.src` at it. While `src` is empty the built-in
- * SVG figure is used instead, so the composition is never missing its subject.
+ * FIGURE SLOT: the artwork's own character was painted into it, so she was
+ * located by template-matching and repaired out — the base image ships without
+ * her. Her old spot is where the figure stands, shifted right of centre.
+ *
+ * Drop a transparent PNG/WebP into public/hero/ and point `figure.src` at it.
+ * While `src` is empty the built-in SVG figure holds the position, so the
+ * composition is never missing its subject.
  */
 export const HERO_SCENE = {
   figure: {
     src: '',
     alt: 'Illustrated figure overlooking the skyline',
-    /** All values are % of the hero box, so the figure scales with the scene. */
-    width: 30,
-    right: 7,
+    /** % of the ARTWORK, not the window — the figure scales and moves with the
+        scene, so it stays planted in the composition at every screen size. */
+    left: 55,
+    /** Anchored to the artwork's floor, matching where the original stood. */
     bottom: 0,
+    width: 28,
     /** 0 = pinned to the horizon, 1 = moves fully with the cursor. */
-    depth: 0.55,
+    depth: 0.45,
   },
 } as const;
 
