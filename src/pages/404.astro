@@ -1,0 +1,149 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, LINKS } from '../config';
+
+/* Astro emits this as dist/404.html, which Netlify serves automatically for
+   any unmatched path — no redirect rule needed. Nav is deliberately left out:
+   its links are bare `#about` anchors that would resolve against /404 rather
+   than the home page. */
+---
+
+<Base
+  title={`404 — Page not found · ${SITE.name}`}
+  description="That page doesn’t exist. Head back to the main site."
+>
+  <main id="main" class="nf">
+    <div class="container nf-inner">
+      <p class="nf-eyebrow">Error 404</p>
+
+      <p class="nf-figure" aria-hidden="true">4<span>0</span>4</p>
+
+      <div class="nf-rule"><span></span></div>
+
+      <h1 class="nf-title">This page doesn’t exist</h1>
+
+      <p class="nf-body">
+        The link may be out of date, or the address slightly mistyped. Nearly
+        everything here lives on a single page — the quickest way back is below.
+      </p>
+
+      <div class="nf-ctas">
+        <a class="btn-primary" href="/">Back to the site</a>
+        <a class="btn-secondary" href="/#projects">Projects</a>
+        <a class="btn-secondary" href="/#research">Research</a>
+        <a class="btn-secondary" href={SITE.resume}>Résumé</a>
+      </div>
+
+      <p class="nf-foot">
+        Still stuck? <a href={`mailto:${LINKS.email}`}>{LINKS.email}</a>
+      </p>
+    </div>
+  </main>
+</Base>
+
+<script>
+  const canvas = document.getElementById('orbital-field') as HTMLCanvasElement | null;
+  if (canvas) {
+    import('../scripts/orbital-field').then(({ initOrbitalField }) =>
+      initOrbitalField(canvas),
+    );
+  }
+</script>
+
+<style>
+  .nf {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 4rem 0;
+  }
+
+  .nf-inner {
+    width: 100%;
+    text-align: center;
+  }
+
+  .nf-eyebrow {
+    font-family: var(--f-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .nf-figure {
+    font-family: var(--f-display);
+    font-size: clamp(6rem, 22vw, 13rem);
+    line-height: 0.9;
+    color: var(--text-1);
+    margin: 0.6rem 0 0;
+  }
+
+  /* The middle zero carries the accent — one spot of colour, nothing else. */
+  .nf-figure span {
+    font-style: italic;
+    color: var(--ir);
+  }
+
+  .nf-rule {
+    position: relative;
+    height: 1px;
+    background: var(--rule);
+    max-width: 22rem;
+    margin: 2rem auto;
+  }
+
+  /* Registration cross, echoing the section heads on the main page. */
+  .nf-rule span {
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    width: 9px;
+    height: 9px;
+    border-right: 1px solid var(--gold);
+    border-bottom: 1px solid var(--gold);
+  }
+
+  .nf-title {
+    font-family: var(--f-display);
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 400;
+    color: var(--text-1);
+    text-wrap: balance;
+  }
+
+  .nf-body {
+    max-width: 46ch;
+    margin: 0.9rem auto 0;
+    color: var(--text-2);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .nf-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+    margin-top: 2rem;
+  }
+
+  .nf-foot {
+    margin-top: 2.5rem;
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: var(--text-3);
+  }
+
+  .nf-foot a {
+    color: var(--text-2);
+    border-bottom: 1px solid var(--rule);
+    transition: color var(--t), border-color var(--t);
+  }
+
+  .nf-foot a:hover {
+    color: var(--gold);
+    border-color: var(--gold);
+  }
+</style>
