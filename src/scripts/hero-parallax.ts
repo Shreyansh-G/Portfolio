@@ -10,8 +10,20 @@
  * than as a mouse-follow effect.
  */
 
-/** Max travel in px for a layer at depth 1.0. */
-const RANGE = 26;
+/**
+ * Max travel for a layer at depth 1.0, as a fraction of hero width.
+ *
+ * Measured off the source animation: its foreground tree shifts about 1.25% of
+ * frame width across a partial cursor sweep. At depth 0.30 that implies roughly
+ * 4% at depth 1.0. A fixed pixel figure was the earlier mistake — 26px reads as
+ * a firm push on a laptop and as nothing at all on a 4K display.
+ */
+const RANGE_RATIO = 0.04;
+/** Clamped so the effect stays sane on very small and very large screens. */
+const RANGE_MIN = 22;
+const RANGE_MAX = 96;
+/** Scene pushes in slightly toward the cursor, as the source does. */
+const SCALE_RANGE = 0.028;
 /** Per-frame easing toward the pointer. Lower is heavier. */
 const EASE = 0.075;
 
@@ -20,29 +32,43 @@ export function initHeroParallax(hero: HTMLElement): () => void {
 
   let targetX = 0;
   let targetY = 0;
+  let targetS = 0;
   let currentX = 0;
   let currentY = 0;
+  let currentS = 0;
   let frame = 0;
   let running = false;
 
   function onPointerMove(e: PointerEvent): void {
     const r = hero.getBoundingClientRect();
     if (r.height === 0) return;
+    const range = Math.min(RANGE_MAX, Math.max(RANGE_MIN, r.width * RANGE_RATIO));
     // -1 .. 1 from the centre of the hero. Inverted so the scene drifts
     // against the cursor, which is what reads as looking "into" the picture.
-    targetX = -((e.clientX - r.left) / r.width - 0.5) * 2 * RANGE;
-    targetY = -((e.clientY - r.top) / r.height - 0.5) * 2 * RANGE * 0.55;
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    targetX = -nx * 2 * range;
+    targetY = -ny * 2 * range * 0.55;
+    // Push in as the cursor leaves centre. Scale only ever goes up, so it can
+    // never expose an edge of the covered stage.
+    targetS = Math.min(1, Math.hypot(nx, ny) * 2) * SCALE_RANGE;
   }
 
   function tick(): void {
     currentX += (targetX - currentX) * EASE;
     currentY += (targetY - currentY) * EASE;
+    currentS += (targetS - currentS) * EASE;
     hero.style.setProperty('--mx', currentX.toFixed(2) + 'px');
     hero.style.setProperty('--my', currentY.toFixed(2) + 'px');
+    hero.style.setProperty('--ms', (1 + currentS).toFixed(4));
 
     // Park the loop once it has effectively caught up, and let a pointer move
     // or a resume restart it. An idle hero costs nothing.
-    if (Math.abs(targetX - currentX) < 0.05 && Math.abs(targetY - currentY) < 0.05) {
+    if (
+      Math.abs(targetX - currentX) < 0.05 &&
+      Math.abs(targetY - currentY) < 0.05 &&
+      Math.abs(targetS - currentS) < 0.0002
+    ) {
       running = false;
       return;
     }
@@ -69,6 +95,7 @@ export function initHeroParallax(hero: HTMLElement): () => void {
   function onLeave(): void {
     targetX = 0;
     targetY = 0;
+    targetS = 0;
     start();
   }
 
@@ -109,6 +136,7 @@ export function initHeroParallax(hero: HTMLElement): () => void {
       stop();
       hero.style.removeProperty('--mx');
       hero.style.removeProperty('--my');
+      hero.style.removeProperty('--ms');
     }
   }
   reduced.addEventListener('change', onReducedChange);

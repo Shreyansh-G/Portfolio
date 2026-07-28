@@ -90,7 +90,10 @@ const fig = HERO_SCENE.figure;
        on the left, so the crop comes off the right rather than being split. */
     left: 30%;
     top: 50%;
-    transform: translate(-30%, -50%);
+    /* --ms is the cursor push-in, set by the parallax script. It only ever
+       scales up, so it cannot expose an edge of the covered stage. */
+    transform: translate(-30%, -50%) scale(var(--ms, 1));
+    transform-origin: 30% 50%;
 
     /* Fallback for anything without container queries. */
     width: max(100%, calc(100svh * var(--ar)));

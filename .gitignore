@@ -41,3 +41,11 @@ Portfolio_Docs/
 
 # netlify CLI local link state
 .netlify/
+
+# Screen recording used as an animation reference; not a site asset.
+*.mp4
+
+# Candidate hero figures dropped in for processing; the built asset lives in
+# public/hero/ instead.
+ChatGPT Image*.png
+tanjiro_asset.png
