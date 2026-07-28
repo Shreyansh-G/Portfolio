@@ -33,9 +33,11 @@ export function initHeroParallax(hero: HTMLElement): () => void {
   let targetX = 0;
   let targetY = 0;
   let targetS = 0;
+  let targetT = 0.5;
   let currentX = 0;
   let currentY = 0;
   let currentS = 0;
+  let currentT = 0.5;
   let frame = 0;
   let running = false;
 
@@ -49,6 +51,9 @@ export function initHeroParallax(hero: HTMLElement): () => void {
     const ny = (e.clientY - r.top) / r.height - 0.5;
     targetX = -nx * 2 * range;
     targetY = -ny * 2 * range * 0.55;
+    // 0 at the left edge, 1 at the right. The figure uses this to turn toward
+    // the cursor by cross-fading between its three views.
+    targetT = nx + 0.5;
     // Push in as the cursor leaves centre. Scale only ever goes up, so it can
     // never expose an edge of the covered stage.
     targetS = Math.min(1, Math.hypot(nx, ny) * 2) * SCALE_RANGE;
@@ -58,16 +63,19 @@ export function initHeroParallax(hero: HTMLElement): () => void {
     currentX += (targetX - currentX) * EASE;
     currentY += (targetY - currentY) * EASE;
     currentS += (targetS - currentS) * EASE;
+    currentT += (targetT - currentT) * EASE;
     hero.style.setProperty('--mx', currentX.toFixed(2) + 'px');
     hero.style.setProperty('--my', currentY.toFixed(2) + 'px');
     hero.style.setProperty('--ms', (1 + currentS).toFixed(4));
+    hero.style.setProperty('--turn', currentT.toFixed(3));
 
     // Park the loop once it has effectively caught up, and let a pointer move
     // or a resume restart it. An idle hero costs nothing.
     if (
       Math.abs(targetX - currentX) < 0.05 &&
       Math.abs(targetY - currentY) < 0.05 &&
-      Math.abs(targetS - currentS) < 0.0002
+      Math.abs(targetS - currentS) < 0.0002 &&
+      Math.abs(targetT - currentT) < 0.002
     ) {
       running = false;
       return;
@@ -96,6 +104,7 @@ export function initHeroParallax(hero: HTMLElement): () => void {
     targetX = 0;
     targetY = 0;
     targetS = 0;
+    targetT = 0.5;
     start();
   }
 
@@ -137,6 +146,7 @@ export function initHeroParallax(hero: HTMLElement): () => void {
       hero.style.removeProperty('--mx');
       hero.style.removeProperty('--my');
       hero.style.removeProperty('--ms');
+      hero.style.removeProperty('--turn');
     }
   }
   reduced.addEventListener('change', onReducedChange);
