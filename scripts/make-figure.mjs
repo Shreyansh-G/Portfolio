@@ -21,10 +21,11 @@ const TARGET_H = 1800;
 const args = process.argv.slice(2);
 const input = args.find((a) => !a.startsWith('--'));
 const slice = args.find((a) => a.startsWith('--slice='))?.split('=')[1];
+const equal = args.find((a) => a.startsWith('--equal='))?.split('=')[1];
 const name = args.find((a) => a.startsWith('--name='))?.split('=')[1] ?? 'figure';
 
 if (!input) {
-  console.error('usage: node scripts/make-figure.mjs <input.png> [--slice=N,total] [--name=figure]');
+  console.error('usage: node scripts/make-figure.mjs <input.png> [--equal=N,total] [--slice=N,total] [--name=out]');
   process.exit(1);
 }
 if (!existsSync(input)) {
@@ -63,7 +64,15 @@ if (!meta.hasAlpha) {
 
 let pipeline = sharp(input);
 
-if (slice) {
+if (equal) {
+  // Straight equal division. Use this when the sheet has no alpha, since there
+  // are no transparent gaps to cut on.
+  const [want, total] = equal.split(',').map(Number);
+  const w = Math.floor(meta.width / total);
+  const left = w * (want - 1);
+  console.log(`slicing    : equal thirds — piece ${want} of ${total}, columns ${left}-${left + w}`);
+  pipeline = pipeline.extract({ left, top: 0, width: w, height: meta.height });
+} else if (slice) {
   const [want, total] = slice.split(',').map(Number);
   const runs = await columnGaps(sharp(input), meta.width, meta.height);
   console.log(`figures    : found ${runs.length} on the sheet (asked for ${total})`);
