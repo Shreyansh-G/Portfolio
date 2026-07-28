@@ -113,8 +113,11 @@ export const HERO_SCENE = {
         scene, so it stays planted in the composition at every screen size. */
     left: 55,
     /** Anchored to the artwork's floor, matching where the original stood. */
-    bottom: 0,
-    width: 28,
+    bottom: 4,
+    /** Sized by HEIGHT, with width following the art's own aspect. Sizing a
+        standing figure by width makes it grow taller than the hero on wide
+        screens — head and feet end up cropped. */
+    height: 62,
     /** 0 = pinned to the horizon, 1 = moves fully with the cursor. */
     depth: 0.45,
   },

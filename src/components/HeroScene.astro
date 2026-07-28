@@ -63,7 +63,7 @@ const fig = HERO_SCENE.figure;
 
     <div
       class="scene-figure"
-      style={`--d:${fig.depth}; width:${fig.width}%; left:${fig.left}%; bottom:${fig.bottom}%;`}
+      style={`--d:${fig.depth}; height:${fig.height}%; left:${fig.left}%; bottom:${fig.bottom}%;`}
     >
       {fig.src ? <img src={fig.src} alt={fig.alt} decoding="async" /> : <HeroCharacter />}
     </div>
@@ -78,6 +78,8 @@ const fig = HERO_SCENE.figure;
     inset: 0;
     overflow: hidden;
     z-index: 0;
+    /* Makes cqw/cqh below resolve against THIS box. */
+    container-type: size;
   }
 
   .scene-stage {
@@ -89,8 +91,25 @@ const fig = HERO_SCENE.figure;
     left: 30%;
     top: 50%;
     transform: translate(-30%, -50%);
+
+    /* Fallback for anything without container queries. */
     width: max(100%, calc(100svh * var(--ar)));
     height: max(100%, calc(100vw / var(--ar)));
+  }
+
+  /* Cover, measured against the hero itself rather than the viewport.
+     The viewport-unit version above silently breaks whenever the hero is not
+     exactly 100svh tall — which is most of the time, because the hero grows
+     with its own copy, and browser zoom changes how tall that copy is relative
+     to the screen. When they disagree, one axis is solved from the viewport and
+     the other from the element, the ratio stops being 1.976, and the artwork
+     stretches. cqw/cqh resolve against .scene, so both axes come from the same
+     box and the aspect holds at every zoom level. */
+  @supports (width: 1cqw) {
+    .scene-stage {
+      width: max(100cqw, calc(100cqh * var(--ar)));
+      height: max(100cqh, calc(100cqw / var(--ar)));
+    }
   }
 
   .scene-l {
@@ -149,22 +168,23 @@ const fig = HERO_SCENE.figure;
     transform: translate3d(calc(var(--mx, 0px) * var(--d)), calc(var(--my, 0px) * var(--d)), 0);
   }
 
+  /* Height drives the size; width follows the art's own aspect. */
   .scene-figure :global(img),
-  .scene-figure :global(svg) { display: block; width: 100%; height: auto; }
+  .scene-figure :global(svg) { display: block; height: 100%; width: auto; }
 
   /* The fallback SVG figure positions itself against the hero. Inside this
      wrapper that would double up, so its own placement is neutralised. */
   .scene-figure :global(.hero-char) {
     position: static;
-    width: 100%;
-    height: auto;
+    height: 100%;
+    width: auto;
     right: auto;
     bottom: auto;
     transition: none;
   }
 
   @media (max-width: 900px) {
-    .scene-figure { left: 62% !important; opacity: .5; }
+    .scene-figure { left: 64% !important; height: 46% !important; opacity: .5; }
     .scene-scrim {
       background:
         linear-gradient(90deg, rgba(20,14,24,.9) 0%, rgba(20,14,24,.76) 52%, rgba(20,14,24,.5) 100%),
