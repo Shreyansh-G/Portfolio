@@ -1,6 +1,6 @@
 ---
 import { HERO_SCENE } from '../config';
-import HeroCharacter from './HeroCharacter.astro';
+import HeroFigure from './HeroFigure.astro';
 import layout from '../data/hero-layers.json';
 
 /**
@@ -65,7 +65,7 @@ const fig = HERO_SCENE.figure;
       class="scene-figure"
       style={`--d:${fig.depth}; height:${fig.height}%; left:${fig.left}%; bottom:${fig.bottom}%;`}
     >
-      {fig.src ? <img src={fig.src} alt={fig.alt} decoding="async" /> : <HeroCharacter />}
+      {fig.src ? <img src={fig.src} alt={fig.alt} decoding="async" /> : <HeroFigure />}
     </div>
   </div>
 
