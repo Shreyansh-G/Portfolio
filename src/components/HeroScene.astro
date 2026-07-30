@@ -65,7 +65,15 @@ const fig = HERO_SCENE.figure;
       class="scene-figure"
       style={`--d:${fig.depth}; height:${fig.height}%; left:${fig.left}%; bottom:${fig.bottom}%;`}
     >
-      {fig.src ? <img src={fig.src} alt={fig.alt} decoding="async" /> : <HeroFigure />}
+      {fig.views.back ? (
+        <>
+          <img class="fv" src={fig.views.back} alt={fig.alt} decoding="async" />
+          <img class="fv fv-left" src={fig.views.left} alt="" aria-hidden="true" decoding="async" />
+          <img class="fv fv-right" src={fig.views.right} alt="" aria-hidden="true" decoding="async" />
+        </>
+      ) : (
+        <HeroFigure />
+      )}
     </div>
   </div>
 
@@ -174,6 +182,37 @@ const fig = HERO_SCENE.figure;
   /* Height drives the size; width follows the art's own aspect. */
   .scene-figure :global(img),
   .scene-figure :global(svg) { display: block; height: 100%; width: auto; }
+
+  /* Three views stacked. The back view is the base; the profiles sit exactly on
+     top of it and fade in as the cursor nears their side, so the figure reads
+     as turning rather than as three images swapping.
+
+     --turn comes from hero-parallax.ts: 0 at the hero's left edge, 1 at its
+     right, eased. The dead band between 0.42 and 0.58 keeps the back view held
+     while the pointer is near the middle instead of flickering. */
+  .scene-figure :global(.fv) {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    /* Every view is absolutely positioned, so the wrapper collapses to zero
+       width — and the global `img { max-width: 100% }` would then clamp each
+       view to nothing. Width comes from the height and the image's own ratio. */
+    max-width: none;
+  }
+
+  .scene-figure :global(.fv-left) {
+    opacity: clamp(0, calc((0.42 - var(--turn, 0.5)) * 3.6), 1);
+  }
+
+  .scene-figure :global(.fv-right) {
+    opacity: clamp(0, calc((var(--turn, 0.5) - 0.58) * 3.6), 1);
+  }
+
+  /* No pointer to follow, so hold the back view. */
+  @media (prefers-reduced-motion: reduce), (pointer: coarse) {
+    .scene-figure :global(.fv-left),
+    .scene-figure :global(.fv-right) { opacity: 0; }
+  }
 
   /* The fallback SVG figure positions itself against the hero. Inside this
      wrapper that would double up, so its own placement is neutralised. */

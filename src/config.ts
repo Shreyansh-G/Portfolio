@@ -107,8 +107,18 @@ export const CHARACTER = {
  */
 export const HERO_SCENE = {
   figure: {
-    src: '',
-    alt: 'Illustrated figure overlooking the skyline',
+    /**
+     * Three views. `back` is the base and is always drawn; `left` and `right`
+     * fade in over it as the cursor approaches that side, so the figure turns
+     * to follow the pointer. Set all three to '' to fall back to the built-in
+     * SVG silhouette.
+     */
+    views: {
+      back: '/hero/fig-back.webp',
+      left: '/hero/fig-left.webp',
+      right: '/hero/fig-right.webp',
+    },
+    alt: 'Illustrated swordsman overlooking the skyline',
     /** % of the ARTWORK, not the window — the figure scales and moves with the
         scene, so it stays planted in the composition at every screen size. */
     left: 55,
