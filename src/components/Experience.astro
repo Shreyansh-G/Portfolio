@@ -8,14 +8,14 @@ const roles = (await getCollection('experience')).sort((a, b) => a.data.order - 
 
 <section id="experience">
   <div class="container">
-    <SectionHead label="Work" title="Experience" index="02" />
+    <SectionHead title="Experience" />
 
     <div class="ledger-list">
       {roles.map((role) => (
         <article class="entry">
           <div class="entry-gutter">
             <span class="entry-date">{role.data.date}</span>
-            <span class={`entry-kind ${role.data.roleClass}`}>{role.data.role}</span>
+            <span class="entry-kind">{role.data.role}</span>
           </div>
 
           <div class="entry-body">

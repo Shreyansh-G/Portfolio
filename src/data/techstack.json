@@ -67,6 +67,9 @@
         "name": "Gemini API"
       },
       {
+        "name": "Claude API"
+      },
+      {
         "name": "OpenAI API"
       },
       {
@@ -143,6 +146,27 @@
       },
       {
         "name": "Postman"
+      }
+    ]
+  },
+  {
+    "id": "hardware",
+    "category": "Hardware",
+    "items": [
+      {
+        "name": "SystemVerilog"
+      },
+      {
+        "name": "Cadence Virtuoso"
+      },
+      {
+        "name": "cocotb"
+      },
+      {
+        "name": "Yosys / nextpnr"
+      },
+      {
+        "name": "Icarus Verilog"
       }
     ]
   }

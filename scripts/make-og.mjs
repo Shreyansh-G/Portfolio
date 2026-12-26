@@ -1,60 +1,83 @@
 /**
- * Generates public/og-image.png (1200x630).
+ * Generates public/og-image.jpg (1200x630), the picture shown when the site is
+ * shared on LinkedIn, WhatsApp and the rest.
  *
- * Social platforms do not render SVG in og:image, so this rasterises the
- * card at build-availability time. Re-run with `npm run og` after changing
- * the name, tagline or palette.
+ * The card is the hero: same painting, same figure, same fonts. It is laid out
+ * as a small web page and photographed with an installed Chrome or Edge, because
+ * sharp cannot load the site's fonts by itself. Saved as JPEG to stay well under
+ * the ~300 KB beyond which WhatsApp tends to skip the preview.
+ *
+ * Re-run with `npm run og` after changing the name, tagline or palette. If no
+ * browser is found, point CHROME_PATH at one.
  */
 import sharp from 'sharp';
-import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
-const W = 1200, H = 630;
+const W = 1200, H = 630, OUT = 'public/og-image.jpg';
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0.3" y2="1">
-      <stop offset="0%" stop-color="#2A1024"/>
-      <stop offset="45%" stop-color="#5E1A38"/>
-      <stop offset="100%" stop-color="#140E18"/>
-    </linearGradient>
-    <radialGradient id="sun" cx="0.78" cy="0.34" r="0.5">
-      <stop offset="0%" stop-color="#FFB865" stop-opacity="0.85"/>
-      <stop offset="35%" stop-color="#FF7A4D" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#E63A6D" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="scrim" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#140E18" stop-opacity="0.92"/>
-      <stop offset="60%" stop-color="#140E18" stop-opacity="0.5"/>
-      <stop offset="100%" stop-color="#140E18" stop-opacity="0"/>
-    </linearGradient>
-  </defs>
+const browser = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+].find((p) => p && existsSync(p));
+if (!browser) throw new Error('No Chrome or Edge found. Set CHROME_PATH to a browser.');
 
-  <rect width="${W}" height="${H}" fill="url(#sky)"/>
-  <rect width="${W}" height="${H}" fill="url(#sun)"/>
-  <circle cx="936" cy="214" r="52" fill="#FFD9A8"/>
-  <rect width="${W}" height="${H}" fill="url(#scrim)"/>
+const file = (p) => pathToFileURL(resolve(p)).href;
+const serif = 'node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400';
+const layers = JSON.parse(readFileSync('src/data/hero-layers.json', 'utf8')).fixed;
 
-  <!-- ridge -->
-  <path d="M0 548 C 180 516, 320 578, 520 550 C 720 522, 900 582, 1200 542 L1200 630 L0 630 Z" fill="#7E1E42" opacity="0.85"/>
-  <path d="M0 590 C 220 566, 380 606, 620 584 C 860 562, 1020 604, 1200 578 L1200 630 L0 630 Z" fill="#3C102A"/>
+const html = `<!doctype html><meta charset="utf-8"><style>
+  @font-face { font-family: Display; src: url(${file(`${serif}-normal.woff2`)}); }
+  @font-face { font-family: Display; font-style: italic; src: url(${file(`${serif}-italic.woff2`)}); }
+  @font-face { font-family: Sans; font-weight: 100 900; src: url(${file('node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2')}); }
+  * { margin: 0; box-sizing: border-box; }
+  body { position: relative; width: ${W}px; height: ${H}px; overflow: hidden; background: #140E18; color: #FFF6E6; font: 25px/1.4 Sans; }
+  .art { position: absolute; left: 0; top: 0; width: 1245px; height: ${H}px; }
+  .art img { position: absolute; }
+  .art .base { width: 100%; height: 100%; }
+  .fig { position: absolute; right: 74px; bottom: -14px; height: 560px; }
+  .wash { position: absolute; inset: 0; background:
+    linear-gradient(90deg, rgba(20,14,24,.9) 0%, rgba(20,14,24,.74) 36%, rgba(20,14,24,.3) 60%, rgba(20,14,24,0) 76%),
+    linear-gradient(0deg, rgba(20,14,24,.85) 0%, rgba(20,14,24,0) 30%); }
+  .copy { position: absolute; inset: 46px 64px 44px; display: flex; flex-direction: column; text-shadow: 0 2px 18px rgba(20,14,24,.8); }
+  .tag { color: #FFB865; font-size: 26px; }
+  h1 { font: 400 168px/.84 Display; letter-spacing: -.03em; margin-top: 18px; }
+  h1 em { display: block; margin-left: 84px; color: #FF6C99; }
+  .find { font: 400 55px/1.08 Display; margin-top: 34px; }
+  .find em { color: #FFB865; }
+  .foot { margin-top: auto; }
+  .foot small { font-size: 15px; opacity: .75; margin-left: 28px; }
+</style>
+<div class="art">
+  <img class="base" src="${file('public/hero/base.webp')}">
+  ${layers.map((l) => `<img src="${file(`public/hero/l${l.id}.webp`)}" style="left:${l.left}%;top:${l.top}%;width:${l.width}%">`).join('')}
+</div>
+<div class="wash"></div>
+<img class="fig" src="${file('public/hero/fig-left.webp')}">
+<div class="copy">
+  <p class="tag">SDE · AI/ML Engineer · Researcher · ECE @ NIT Patna</p>
+  <h1>Shreyansh <em>Gupta</em></h1>
+  <p class="find">I find <em>laundering rings</em><br>in 5 million transactions</p>
+  <p class="foot"><span>Graduating July 2027 · Patna, India</span><small>Art: Alexander Plaks, CC BY 4.0</small></p>
+</div>`;
 
-  <!-- registration cross -->
-  <g stroke="#E63A6D" stroke-width="2">
-    <line x1="72" y1="64" x2="72" y2="92"/><line x1="58" y1="78" x2="86" y2="78"/>
-  </g>
-
-  <text x="72" y="150" font-family="JetBrains Mono, monospace" font-size="19"
-        letter-spacing="4" fill="#FFB865">SDE · AI/ML ENGINEER · RESEARCHER</text>
-
-  <text x="68" y="272" font-family="Instrument Serif, Georgia, serif" font-size="106" fill="#FFF6E6">Shreyansh</text>
-  <text x="68" y="382" font-family="Instrument Serif, Georgia, serif" font-size="106" font-style="italic" fill="#E63A6D">Gupta</text>
-
-  <line x1="72" y1="428" x2="640" y2="428" stroke="#FFF6E6" stroke-opacity="0.22" stroke-width="1"/>
-
-  <text x="72" y="466" font-family="JetBrains Mono, monospace" font-size="20" fill="#C9B8B0">ECE @ NIT Patna · Graduating June 2027 · Patna, India</text>
-  <text x="72" y="508" font-family="JetBrains Mono, monospace" font-size="19" fill="#C9B8B0">IEEE MIGARS 2026 · MIND 2025 · Amazon MLSS &#8217;25</text>
-</svg>`;
-
-const png = await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toBuffer();
-writeFileSync('public/og-image.png', png);
-console.log(`public/og-image.png written — ${(png.length / 1024).toFixed(1)} KB, ${W}x${H}`);
+const dir = mkdtempSync(join(tmpdir(), 'og-'));
+try {
+  writeFileSync(join(dir, 'card.html'), html);
+  execFileSync(browser, [
+    '--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', '--no-first-run',
+    '--force-color-profile=srgb', '--virtual-time-budget=4000', `--user-data-dir=${join(dir, 'profile')}`,
+    `--window-size=${W},${H}`, `--screenshot=${join(dir, 'card.png')}`, pathToFileURL(join(dir, 'card.html')).href,
+  ], { stdio: 'ignore', timeout: 60000 });
+  await sharp(join(dir, 'card.png')).resize(W, H, { fit: 'cover', position: 'top' }).jpeg({ quality: 84, mozjpeg: true }).toFile(OUT);
+} finally {
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+}
+console.log(`${OUT} written, ${(statSync(OUT).size / 1024).toFixed(0)} KB, ${W}x${H}`);

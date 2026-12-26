@@ -1,8 +1,8 @@
 /**
- * Page interactions: background scenes, nav, typing effect, scroll reveal,
- * stat counters, project filtering and the hero character parallax.
+ * Page interactions: the hero scene and sentence, nav, the role picker,
+ * project pictures and filtering, and the blade-cut transition.
  *
- * Everything honours prefers-reduced-motion, and both canvases pause when
+ * Everything honours prefers-reduced-motion, and every animation pauses when
  * offscreen or when the tab is hidden.
  */
 
@@ -13,17 +13,45 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
    only script it needs is the cursor parallax. It no-ops under reduced-motion
    and on coarse pointers, where the scene simply sits still. */
 const heroSection = document.getElementById('hero');
+let gust = (): void => {};
 if (heroSection && document.getElementById('hero-scene')) {
   import('./hero-parallax').then(({ initHeroParallax }) => initHeroParallax(heroSection));
+  const embers = document.getElementById('hero-embers') as HTMLCanvasElement | null;
+  if (embers) {
+    import('./hero-embers').then(({ initEmbers }) => {
+      gust = initEmbers(embers, heroSection).gust;
+    });
+  }
 }
 
-/* ── Page-wide orbital field ──────────────────────────────────────────
-   Carries the hero's sky down behind every section so the palette reads
-   as one surface rather than a themed banner on a flat page. */
-const fieldCanvas = document.getElementById('orbital-field') as HTMLCanvasElement | null;
-if (fieldCanvas) {
-  import('./orbital-field').then(({ initOrbitalField }) => initOrbitalField(fieldCanvas));
+const heroFind = document.getElementById('hero-find');
+if (heroFind) import('./hero-line').then(({ initHeroLine }) => initHeroLine(heroFind));
+
+const fitRoot = document.getElementById('fit-root');
+if (fitRoot) import('./fit').then(({ initFit }) => initFit(fitRoot));
+
+/* ── Project pictures ─────────────────────────────────────────────────
+   Their CSS animations only run while on screen; the interactive ones fetch
+   their script shortly before they are needed. */
+const pictures = Array.from(document.querySelectorAll<HTMLElement>('[data-visual]'));
+const awake = new IntersectionObserver((entries) => {
+  for (const e of entries) e.target.classList.toggle('is-awake', e.isIntersecting);
+});
+pictures.forEach((el) => awake.observe(el));
+
+function whenNear(selector: string, start: (el: HTMLElement) => void): void {
+  const el = document.querySelector<HTMLElement>(selector);
+  if (!el) return;
+  const near = new IntersectionObserver(([e]) => {
+    if (!e!.isIntersecting) return;
+    near.disconnect();
+    start(el);
+  }, { rootMargin: '600px 0px' });
+  near.observe(el);
 }
+whenNear('[data-ring]', (el) => import('./ring-game').then(({ initRingGame }) => initRingGame(el)));
+whenNear('[data-liveness]', (el) => import('./liveness').then(({ initLiveness }) => initLiveness(el)));
+whenNear('[data-checker]', (el) => import('./order-checker').then(({ initOrderChecker }) => initOrderChecker(el)));
 
 /* ── Navbar ──────────────────────────────────────────────────────────── */
 const navbar = document.getElementById('navbar');
@@ -70,97 +98,32 @@ navMenu?.querySelectorAll('a').forEach((a) =>
   }),
 );
 
-/* ── Typed subtitle ──────────────────────────────────────────────────── */
-const typedEl = document.getElementById('typed-text');
-if (typedEl) {
-  const phrases: string[] = JSON.parse(typedEl.dataset.phrases ?? '[]');
-
-  if (prefersReducedMotion) {
-    // Show the first phrase statically rather than animating.
-    typedEl.textContent = phrases[0] ?? '';
-  } else if (phrases.length > 0) {
-    let phraseIndex = 0;
-    let charIndex = 0;
-    let deleting = false;
-
-    const typeLoop = (): void => {
-      const word = phrases[phraseIndex]!;
-      if (!deleting) {
-        typedEl.textContent = word.substring(0, ++charIndex);
-        if (charIndex === word.length) {
-          deleting = true;
-          window.setTimeout(typeLoop, 2200);
-          return;
-        }
-      } else {
-        typedEl.textContent = word.substring(0, --charIndex);
-        if (charIndex === 0) {
-          deleting = false;
-          phraseIndex = (phraseIndex + 1) % phrases.length;
-          window.setTimeout(typeLoop, 300);
-          return;
-        }
-      }
-      window.setTimeout(typeLoop, deleting ? 50 : 80);
-    };
-    window.setTimeout(typeLoop, 800);
-  }
-}
-
-/* ── Scroll reveal ───────────────────────────────────────────────────── */
-const revealEls = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
-
-if (prefersReducedMotion) {
-  revealEls.forEach((el) => el.classList.add('visible'));
-} else {
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        const siblings = entry.target.parentElement
-          ? Array.from(entry.target.parentElement.querySelectorAll('.reveal:not(.visible)'))
-          : [];
-        siblings.forEach((el, i) => window.setTimeout(() => el.classList.add('visible'), i * 90));
-        entry.target.classList.add('visible');
-        revealObserver.unobserve(entry.target);
-      }
-    },
-    { threshold: 0.08, rootMargin: '0px 0px -40px 0px' },
-  );
-  revealEls.forEach((el) => revealObserver.observe(el));
-}
-
-/* ── Stat counters ───────────────────────────────────────────────────── */
-function animateCounter(el: HTMLElement, target: number, duration = 1800): void {
-  if (prefersReducedMotion) {
-    el.textContent = String(target);
-    return;
-  }
-  const start = performance.now();
-  const step = (now: number): void => {
-    const p = Math.min((now - start) / duration, 1);
-    el.textContent = String(Math.round((1 - Math.pow(1 - p, 3)) * target));
-    if (p < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
-const counterObserver = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const el = entry.target as HTMLElement;
-      animateCounter(el, Number.parseInt(el.dataset.target ?? '0', 10));
-      counterObserver.unobserve(el);
-    }
-  },
-  { threshold: 0.5 },
-);
-document.querySelectorAll<HTMLElement>('.counter').forEach((el) => counterObserver.observe(el));
-
 /* ── Project filter ──────────────────────────────────────────────────── */
 const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.fbn'));
 const projectCards = Array.from(document.querySelectorAll<HTMLElement>('.proj'));
+const projectCount = document.getElementById('proj-count');
+
+const showMore = document.getElementById('show-more');
+let activeFilter = 'all';
+let expanded = false;
+
+/* "All" opens on the projects with a case study; the rest sit behind a button.
+   Picking a category always shows everything in it. */
+function renderProjects(): void {
+  let shown = 0;
+  let held = 0;
+  projectCards.forEach((card) => {
+    const match = activeFilter === 'all' || card.dataset.cat === activeFilter;
+    const hold = match && activeFilter === 'all' && !expanded && 'extra' in card.dataset;
+    card.classList.toggle('hidden', !match || hold);
+    if (hold) held += 1;
+    else if (match) shown += 1;
+  });
+  if (showMore) showMore.hidden = held === 0;
+  if (projectCount) {
+    projectCount.textContent = held ? `${shown} of ${shown + held} projects` : `${shown} project${shown === 1 ? '' : 's'}`;
+  }
+}
 
 filterButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -169,13 +132,17 @@ filterButtons.forEach((btn) => {
       b.classList.toggle('active', isActive);
       b.setAttribute('aria-pressed', String(isActive));
     });
-    const filter = btn.dataset.f;
-    projectCards.forEach((card) => {
-      card.classList.toggle('hidden', filter !== 'all' && card.dataset.cat !== filter);
-    });
+    activeFilter = btn.dataset.f ?? 'all';
+    renderProjects();
   });
 });
-
+showMore?.addEventListener('click', () => {
+  expanded = true;
+  renderProjects();
+  // The button disappears, so hand keyboard focus to the first revealed project.
+  projectCards.find((c) => 'extra' in c.dataset)?.querySelector('a')?.focus({ preventScroll: true });
+});
+if (projectCards.length) renderProjects();
 
 /* The figure's parallax now comes from hero-parallax.ts, which drives it and
    the scenery from one shared pair of custom properties. Transforming the
@@ -186,9 +153,53 @@ document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
   a.addEventListener('click', (e) => {
     const href = a.getAttribute('href');
     if (!href || href === '#') return;
-    const target = document.querySelector(href);
+    const target = document.querySelector<HTMLElement>(href);
     if (!target) return;
     e.preventDefault();
+    if ('slash' in a.dataset) {
+      void import('./slash').then(({ slashTo }) => slashTo(target, gust));
+      return;
+    }
     target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   });
+});
+
+/* ── Copy email ──────────────────────────────────────────────────────── */
+const copyButton = document.getElementById('copy-email') as HTMLButtonElement | null;
+if (copyButton && navigator.clipboard) {
+  copyButton.hidden = false;
+  const label = copyButton.textContent;
+  copyButton.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copyButton.dataset.email ?? '');
+      copyButton.textContent = 'Copied ✓';
+    } catch {
+      copyButton.textContent = 'Press Ctrl+C';
+      const address = copyButton.previousElementSibling;
+      if (address) window.getSelection()?.selectAllChildren(address);
+    }
+    window.setTimeout(() => { copyButton.textContent = label; }, 2200);
+  });
+}
+
+/* ── Card to case study ──────────────────────────────────────────────────
+   Only the project being opened lends its picture and title to the page
+   transition, so that one card grows into the next page and the rest are cut
+   away. Browsers without cross-page transitions simply load the page. */
+window.addEventListener('pageswap', (event) => {
+  const { viewTransition, activation } = event as unknown as {
+    viewTransition: unknown;
+    activation: { entry: { url: string | null } } | null;
+  };
+  if (!viewTransition || !activation?.entry.url) return;
+  document.querySelectorAll<HTMLElement>('.proj-visual, .proj-title').forEach((el) => {
+    el.style.viewTransitionName = '';
+  });
+  const slug = new URL(activation.entry.url).pathname.match(/^\/projects\/([^/]+)/)?.[1];
+  const card = slug ? document.querySelector<HTMLElement>(`.proj[data-slug="${CSS.escape(slug)}"]`) : null;
+  if (!card) return;
+  const box = card.getBoundingClientRect();
+  if (box.bottom < 0 || box.top > window.innerHeight) return;
+  card.querySelector<HTMLElement>('.proj-visual')?.style.setProperty('view-transition-name', 'proj-visual');
+  card.querySelector<HTMLElement>('.proj-title')?.style.setProperty('view-transition-name', 'proj-title');
 });

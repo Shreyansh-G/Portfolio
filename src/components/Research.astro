@@ -11,22 +11,19 @@ const notebooks = await getCollection('kaggle');
 <section id="research">
   <div class="container">
     <SectionHead
-      label="Publications"
       title="Research"
-      index="03"
       sub="Peer-reviewed work and ongoing studies."
     />
 
-    <ol class="pub-list">
-      {papers.map((paper, i) => (
-        <li class="pub">
-          <span class="pub-num">{String(i + 1).padStart(2, '0')}</span>
-          <div class="pub-body">
-            <div class="pub-meta">
-              <span class="pub-venue">{paper.data.venue}</span>
-              <span class={`pub-state ${paper.data.status}`}>{paper.data.statusLabel}</span>
-            </div>
-            <h3 class="pub-title">{paper.data.title}</h3>
+    <ol class="ledger-list">
+      {papers.map((paper) => (
+        <li class="entry">
+          <div class="entry-gutter">
+            <span class="entry-date">{paper.data.venue}</span>
+            <span class="entry-kind">{paper.data.statusLabel}</span>
+          </div>
+          <div class="entry-body">
+            <h3 class="entry-title pub-title">{paper.data.title}</h3>
             <p class="pub-authors">
               {paper.data.authors.map((name, j) => (
                 <>

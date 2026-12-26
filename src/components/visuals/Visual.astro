@@ -1,0 +1,21 @@
+---
+import RingGame from './RingGame.astro';
+import Match from './Match.astro';
+import Fields from './Fields.astro';
+import Gap from './Gap.astro';
+import Liveness from './Liveness.astro';
+import OrderChecker from './OrderChecker.astro';
+
+/** Picks the picture named by `visual` in a project's front matter. */
+interface Props {
+  name: 'ring' | 'match' | 'fields' | 'gap' | 'liveness' | 'checker';
+}
+const { name } = Astro.props;
+---
+
+{name === 'ring' && <RingGame />}
+{name === 'match' && <Match />}
+{name === 'fields' && <Fields />}
+{name === 'gap' && <Gap />}
+{name === 'liveness' && <Liveness />}
+{name === 'checker' && <OrderChecker />}

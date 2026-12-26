@@ -1,20 +1,26 @@
 ---
 import { getCollection } from 'astro:content';
 import { inlineMd } from '../utils/inline-md';
+import source from '../data/achievements.json';
 import SectionHead from './SectionHead.astro';
 
-const achievements = await getCollection('achievements');
+// Collections come back sorted by id, so restore the order written in the JSON.
+const rank = new Map(source.map((a, i) => [a.id, i]));
+const achievements = (await getCollection('achievements')).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
 ---
 
 <section id="achievements">
   <div class="container">
-    <SectionHead label="Record" title="Achievements" index="06" />
+    <SectionHead title="Achievements" />
 
     <ul class="ach-list">
       {achievements.map((a) => (
         <li class="ach">
-          <h3 class="ach-title">{a.data.title}</h3>
-          <p class="ach-body" set:html={inlineMd(a.data.body)} />
+          <p class="ach-stat">{a.data.stat}</p>
+          <div>
+            <h3 class="ach-title">{a.data.title}</h3>
+            <p class="ach-body" set:html={inlineMd(a.data.body)} />
+          </div>
         </li>
       ))}
     </ul>

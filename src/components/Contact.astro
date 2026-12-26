@@ -1,35 +1,35 @@
 ---
 import { SITE, LINKS } from '../config';
-import SectionHead from './SectionHead.astro';
 
-const rows = [
-  { label: 'Email', value: LINKS.email, href: `mailto:${LINKS.email}`, note: 'Best for collaborations' },
-  { label: 'GitHub', value: 'Shreyansh-G', href: LINKS.github, note: '26 public repositories' },
-  { label: 'LinkedIn', value: 'shreyansh-gupta', href: LINKS.linkedin, note: 'Professional' },
-  { label: 'Kaggle', value: 'shreyanshgupta007', href: LINKS.kaggle, note: '4 notebooks · 9 badges' },
-  { label: 'Résumé', value: 'Download PDF', href: SITE.resume, note: 'Full academic & work history' },
+const links = [
+  { label: 'LinkedIn', href: LINKS.linkedin },
+  { label: 'GitHub', href: LINKS.github },
+  { label: 'LeetCode', href: LINKS.leetcode },
+  { label: 'Kaggle', href: LINKS.kaggle },
+  { label: 'Résumé', href: SITE.resume },
 ];
 ---
 
+{/* The page ends where it began: same painting, same sentence, now a question.
+    The figure faces the email address, because people look where faces look. */}
 <section id="contact">
-  <div class="container">
-    <SectionHead
-      label="Contact"
-      title="Get in Touch"
-      index="07"
-      sub="Open to research collaborations, internships and engineering roles."
-    />
+  <div class="finale-art" aria-hidden="true">
+    <img class="finale-sky" src="/hero/base.webp" alt="" width="1480" height="749" loading="lazy" decoding="async" />
+    <img class="finale-figure" src="/hero/fig-left.webp" alt="" width="431" height="970" loading="lazy" decoding="async" />
+  </div>
 
-    <ul class="contact-list">
-      {rows.map((row) => (
-        <li>
-          <a href={row.href} target={row.href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener">
-            <span class="ct-label">{row.label}</span>
-            <span class="ct-value">{row.value}</span>
-            <span class="ct-note">{row.note}</span>
-            <span class="ct-arrow">→</span>
-          </a>
-        </li>
+  <div class="container finale">
+    <h2 class="finale-title">What should I find <em>for you?</em></h2>
+    <p class="finale-sub">{SITE.availability}. Graduating {SITE.graduation}.</p>
+
+    <div class="finale-mail">
+      <a href={`mailto:${LINKS.email}`}>{LINKS.email}</a>
+      <button type="button" class="btn-secondary" id="copy-email" data-email={LINKS.email} hidden>Copy email</button>
+    </div>
+
+    <ul class="finale-links">
+      {links.map((l) => (
+        <li><a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a></li>
       ))}
     </ul>
   </div>

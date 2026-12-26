@@ -1,26 +1,14 @@
 ---
-/**
- * Section masthead.
- *
- * The index is a real running sequence through the document, not decoration —
- * it gives the page the feel of a printed contents list, and the registration
- * cross is the recurring motif tying sections together.
- */
+/** Section masthead: title, optional one-line intro, hairline rule. */
 interface Props {
-  label: string;
   title: string;
-  index: string;
   sub?: string;
 }
-const { label, title, index, sub } = Astro.props;
+const { title, sub } = Astro.props;
 ---
 
 <header class="sec-head">
-  <div class="sec-meta">
-    <span class="sec-index">{index}</span>
-    <span class="sec-label">{label}</span>
-  </div>
   <h2 class="sec-title">{title}</h2>
   {sub && <p class="sec-sub">{sub}</p>}
-  <div class="sec-rule"><span class="reg-cross"></span></div>
+  <div class="sec-rule"></div>
 </header>

@@ -1,47 +1,50 @@
 [
   {
     "id": "publications",
-    "title": "Two Accepted Papers",
-    "body": "**MIND 2025** on citation-aware sentiment analysis, and **IEEE MIGARS 2026** on crop phenology classification."
+    "stat": "2",
+    "title": "Accepted papers",
+    "body": "**IEEE MIGARS 2026**, first author, on crop growth stages, and **MIND 2025**, co-author, on citation sentiment."
   },
   {
     "id": "amazon-ml-summer-school",
+    "stat": "Top 5%",
     "title": "Amazon ML Summer School 2025",
     "body": "Selected among the top **3,000 of 60,000+** applicants for Amazon's national machine learning training programme."
   },
   {
+    "id": "amazon-ml-challenge-2026",
+    "stat": "Top 400",
+    "title": "Amazon ML Challenge 2026",
+    "body": "Led team **4Miracles** to a final public leaderboard score of **0.984403** macro F0.5 on business entity resolution."
+  },
+  {
     "id": "amazon-ml-challenge",
+    "stat": "Top 800",
     "title": "Amazon ML Challenge 2025",
-    "body": "A separate Amazon competition with its own problem statement. Ranked **under 800** of **80,000+** participants, peak live rank **43**."
+    "body": "Ranked **under 800** of **80,000+** participants, with a peak live rank of **43**."
   },
   {
     "id": "competitive-programming",
-    "title": "Competitive Programming",
-    "body": "**450+** problems solved on LeetCode (rating **1718**) · CodeChef **2-Star** · Codeforces Specialist."
+    "stat": "600+",
+    "title": "Problems solved",
+    "body": "Codeforces **Specialist** (1490) · LeetCode **1718** · CodeChef **2-Star**."
   },
   {
     "id": "hackathons",
-    "title": "Three National Finals",
-    "body": "Qualified for **India Innovates 2026**, **ScrollHacks** and **Hack This Fall** — best performance **Top 16** at ScrollHacks."
+    "stat": "Finalist",
+    "title": "National and international hackathons",
+    "body": "Finalist at **Hack This Fall** (international) and **India Innovates 2026** (national), **Top 16** at ScrollHacks, semifinalist at **Flipkart GRiD**."
   },
   {
     "id": "exams",
-    "title": "Competitive Examinations",
-    "body": "**GATE DA 2026** AIR 5,262 · **JEE Advanced 2023** AIR 17,222 · JEE Main AIR 19,582."
-  },
-  {
-    "id": "isro",
-    "title": "ISRO-Sponsored Research",
-    "body": "Minor project sponsored by **RAC-S, ISRO** on crop phenology from Sentinel-1 and Sentinel-2 time series."
+    "stat": "AIR 5,262",
+    "title": "GATE Data Science & AI 2026",
+    "body": "Also **JEE Advanced 2023** AIR 17,222 and JEE Main AIR 19,582."
   },
   {
     "id": "atf-fellowship",
+    "stat": "Top 450",
     "title": "ATF Fellowship",
     "body": "Selected among the top **450 of 20,000+** applicants for Stage 2."
-  },
-  {
-    "id": "hackslash",
-    "title": "HackSlash AI/ML Group",
-    "body": "Member of **Team Gray Interface**, HackSlash AI/ML Group at NIT Patna since 2023."
   }
 ]

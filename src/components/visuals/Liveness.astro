@@ -1,0 +1,26 @@
+---
+/**
+ * One face drawn twice with the same lines: once with depth, once flat inside a
+ * phone. liveness.ts paints the canvas and sweeps the scan; the verdicts are
+ * real text so they stay sharp.
+ */
+---
+
+<div class="live" data-visual data-liveness aria-hidden="true">
+  <canvas></canvas>
+  <p class="live-tag is-real">Real person</p>
+  <p class="live-tag is-fake">Photo on a screen</p>
+</div>
+
+<style>
+  .live { position: relative; width: 100%; height: 100%; background: #170F1C; overflow: hidden; }
+  .live canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .live-tag {
+    position: absolute; bottom: 5%; transform: translateX(-50%); white-space: nowrap;
+    font-size: .86rem; line-height: 1; padding: .5rem .8rem; border: 1px solid; background: #170F1C;
+    transition: opacity .3s var(--ease), clip-path .45s var(--ease);
+  }
+  .is-real { left: 27%; color: var(--gold); border-color: var(--gold); }
+  .is-fake { left: 73%; color: #FF8FAE; border-color: var(--ir); }
+  .live:global(.is-scanning) .live-tag { opacity: 0; clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+</style>

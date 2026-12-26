@@ -1,0 +1,83 @@
+---
+/**
+ * The FPGA project's five rules, running in the page. Same limits, same
+ * priority and same three states as rtl/risk_controller.sv, slowed down until
+ * a person can follow them.
+ */
+---
+
+<div class="chk" data-checker>
+  <div class="chk-head">
+    <p class="chk-title">Try to get a bad order past it</p>
+    <p class="chk-sub">
+      Limits: 100 per order, price up to 1000, position within ±250.
+    </p>
+  </div>
+
+  <form class="chk-form">
+    <div class="chk-side" role="radiogroup" aria-label="Side">
+      <label><input type="radio" name="side" value="buy" checked /><span>Buy</span></label>
+      <label><input type="radio" name="side" value="sell" /><span>Sell</span></label>
+    </div>
+    <label class="chk-num">Quantity <input type="number" name="qty" min="0" max="255" value="60" inputmode="numeric" required /></label>
+    <label class="chk-num">Price <input type="number" name="price" min="0" max="65535" value="500" inputmode="numeric" required /></label>
+    <label class="chk-kill"><input type="checkbox" name="kill" /> Kill switch</label>
+    <button class="btn-primary" type="submit">Send order</button>
+  </form>
+
+  <ol class="chk-fsm" aria-hidden="true">
+    <li data-state="IDLE" class="is-on">IDLE</li>
+    <li data-state="CHECK">CHECK</li>
+    <li data-state="DONE">DONE</li>
+  </ol>
+
+  <p class="chk-out" data-out aria-live="polite">Waiting for an order.</p>
+
+  <div class="chk-pos">
+    <span>−250</span>
+    <div class="chk-track"><i data-pin></i></div>
+    <span>+250</span>
+    <strong data-pos>Position 0</strong>
+  </div>
+
+  <p class="chk-note">
+    On the chip this takes two clock cycles, about 31 nanoseconds at the lowest estimated speed.
+    This page runs a JavaScript copy of the same rules, slowed down so you can watch.
+  </p>
+</div>
+
+<style>
+  .chk { display: grid; gap: 1.4rem; padding: clamp(1.4rem, 3vw, 2.4rem); background: radial-gradient(80% 120% at 85% 0, rgba(230, 58, 109, .16), transparent 70%), #170F1C; border: 1px solid var(--rule-soft); }
+  .chk-title { font-family: var(--f-display); font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.15; }
+  .chk-sub { color: var(--text-2); margin-top: .3rem; }
+  .chk-form { display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.4rem; }
+  .chk-side { display: flex; border: 1px solid var(--rule); }
+  .chk-side input { position: absolute; opacity: 0; pointer-events: none; }
+  .chk-side span { display: block; padding: .6rem 1.1rem; cursor: pointer; color: var(--text-2); }
+  .chk-side input:checked + span { background: var(--text-1); color: var(--bg-0); }
+  .chk-side input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .chk-num { color: var(--text-2); font-size: .92rem; }
+  .chk-num input {
+    width: 6.2rem; margin-left: .5rem; padding: .6rem .7rem; font: inherit; font-size: 1rem; color: var(--text-1);
+    background: rgba(255, 246, 230, .05); border: 1px solid var(--rule);
+  }
+  .chk-num input:focus-visible, .chk-kill input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .chk-kill { display: flex; align-items: center; gap: .5rem; color: var(--text-2); font-size: .92rem; cursor: pointer; }
+  .chk-kill input { width: 1.15rem; height: 1.15rem; accent-color: var(--ir); }
+  .chk-form button { cursor: pointer; font-size: .95rem; }
+
+  .chk-fsm { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; padding: 0; list-style: none; }
+  .chk-fsm li { padding: .7rem; text-align: center; font-size: .9rem; color: var(--text-3); border: 1px solid var(--rule-soft); transition: background .18s, color .18s, border-color .18s; }
+  .chk-fsm li:global(.is-on) { color: var(--bg-0); background: var(--gold); border-color: var(--gold); }
+
+  .chk-out { font-family: var(--f-display); font-size: clamp(1.3rem, 2.6vw, 1.7rem); line-height: 1.3; min-height: 2.6em; color: var(--text-1); }
+  .chk-out:global(.is-yes) { color: var(--gold); }
+  .chk-out:global(.is-no) { color: #FF8FAE; }
+
+  .chk-pos { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .3rem .9rem; font-size: .88rem; color: var(--text-3); }
+  .chk-track { position: relative; height: 2px; background: linear-gradient(90deg, var(--ir), var(--rule) 30%, var(--rule) 70%, var(--ir)); }
+  .chk-track::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1px; height: 12px; background: var(--text-3); }
+  .chk-track i { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--gold); transition: left .5s var(--ease); }
+  .chk-pos strong { grid-column: 1 / -1; font-weight: 500; color: var(--text-1); text-align: center; }
+  .chk-note { font-size: .88rem; color: var(--text-3); max-width: 68ch; }
+</style>

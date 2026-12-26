@@ -1,63 +1,68 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { LINKS, PROJECT_FILTERS } from '../config';
 import SectionHead from './SectionHead.astro';
+import Visual from './visuals/Visual.astro';
 
-const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-
-const projects = await Promise.all(
-  entries.map(async (entry) => ({
-    data: entry.data,
-    Content: (await render(entry)).Content,
-  })),
-);
-
-// The first two run wide. Asymmetry is the point — a uniform grid of nine
-// identical cards is what made this read as generated.
-const FEATURED = 2;
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <section id="projects">
   <div class="container">
-    <SectionHead label="Selected Work" title="Projects" index="04" />
+    <SectionHead title="Projects" sub="Each one starts with a real problem and ends with a number you can check." />
 
-    <div class="filter-bar" role="group" aria-label="Filter projects by category">
-      {PROJECT_FILTERS.map((f, i) => (
-        <button class={`fbn${i === 0 ? ' active' : ''}`} data-f={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>
-          {f.label}
-        </button>
-      ))}
+    <div class="filter-row">
+      <div class="filter-bar" role="group" aria-label="Filter projects by category">
+        {PROJECT_FILTERS.map((f, i) => (
+          <button class={`fbn${i === 0 ? ' active' : ''}`} data-f={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {f.label}
+          </button>
+        ))}
+      </div>
+      <p class="proj-count" id="proj-count" role="status">{projects.length} projects</p>
     </div>
 
-    <div class="proj-grid" id="proj-grid">
-      {projects.map(({ data, Content }, i) => (
-        <article class={`proj${i < FEATURED ? ' proj-wide' : ''}`} data-cat={data.cat}>
-          <div class="proj-head">
-            <span class="proj-num">{String(i + 1).padStart(2, '0')}</span>
-            <span class="proj-lang">{data.lang}</span>
-            {data.badge && <span class="proj-badge">{data.badge}</span>}
-          </div>
-
-          <h3 class="proj-title">{data.title}</h3>
-          <div class="proj-desc"><Content /></div>
-
-          {data.metrics.length > 0 && (
-            <dl class="proj-metrics">
-              {data.metrics.map((m) => <dd>{m}</dd>)}
-            </dl>
-          )}
-
-          {data.tags.length > 0 && <p class="proj-tags">{data.tags.join(' · ')}</p>}
-
-          <div class="proj-links">
-            {data.repo && <a href={data.repo} target="_blank" rel="noopener">Source →</a>}
-            {data.demo && (
-              <a href={data.demo} target="_blank" rel="noopener" class="is-demo">{data.demoLabel} ↗</a>
+    <div class="proj-grid">
+      {projects.map(({ id, data }, i) => {
+        const page = data.problem ? `/projects/${id}/` : undefined;
+        const kind = !data.featured ? 'proj-row' : i === 0 ? 'proj-feature proj-lead' : 'proj-feature proj-card';
+        return (
+          <article class={`proj ${kind}`} data-slug={id} data-cat={data.cat} data-extra={!page && !data.featured ? true : undefined}>
+            {data.featured && data.visual && (
+              <div class="proj-visual"><Visual name={data.visual} /></div>
             )}
-          </div>
-        </article>
-      ))}
+
+            <div class="proj-main">
+              {data.badge && <p class="proj-badge">{data.badge}</p>}
+              <h3 class="proj-title">{page ? <a href={page}>{data.title}</a> : data.title}</h3>
+              <p class="proj-desc">{data.summary}</p>
+              {!data.featured && <p class="proj-tags">{data.tags.join(' · ')}</p>}
+            </div>
+
+            {data.stat ? (
+              <p class="proj-stat">
+                <span class="proj-stat-v">{data.stat.value}</span>
+                <span class="proj-stat-l">{data.stat.label}</span>
+              </p>
+            ) : (
+              <span class="proj-stat" />
+            )}
+
+            <div class="proj-links">
+              {page && <a href={page} class="is-case" aria-label={`Case study: ${data.title}`}>Case study →</a>}
+              {data.demo && (
+                <a href={data.demo} target="_blank" rel="noopener" aria-label={`${data.demoLabel}: ${data.title}`}>{data.demoLabel} ↗</a>
+              )}
+              {data.repo && (
+                <a href={data.repo} target="_blank" rel="noopener" aria-label={`Source code: ${data.title}`}>Code ↗</a>
+              )}
+            </div>
+          </article>
+        );
+      })}
     </div>
+
+    <button class="fbn show-more" id="show-more" hidden>Show all {projects.length} projects</button>
 
     <p class="more-link">
       <a href={LINKS.githubRepos} target="_blank" rel="noopener">All repositories on GitHub ↗</a>

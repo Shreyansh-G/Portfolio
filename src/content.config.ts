@@ -14,26 +14,42 @@ import { glob, file } from 'astro/loaders';
 
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '**/*.md' }),
-  schema: z.object({
-    title: z.string(),
-    icon: z.string(),
-    /** Must match a filter button in Projects.astro */
-    cat: z.enum(['ai', 'nlp', 'web', 'systems']),
-    lang: z.string(),
-    /** CSS modifier for the coloured language dot, e.g. "python" */
-    langDot: z.enum(['python', 'jupyter', 'react', 'ts', 'js', 'cpp']),
-    badge: z.string().optional(),
-    /** Extra class on the badge, e.g. "pub-badge-feat" */
-    badgeClass: z.string().optional(),
-    metrics: z.array(z.string()).default([]),
-    tags: z.array(z.string()).default([]),
-    /** Omit when there is no public repo — the card then renders without the link */
-    repo: z.string().url().optional(),
-    /** Live deployment or demo video */
-    demo: z.string().url().optional(),
-    demoLabel: z.string().default('Live Demo'),
-    order: z.number(),
-  }),
+  schema: z
+    .object({
+      title: z.string(),
+      /** Must match a key in PROJECT_FILTERS (src/config.ts) */
+      cat: z.enum(['ai', 'graph', 'web', 'systems']),
+      lang: z.string(),
+      badge: z.string().optional(),
+      /** One plain-English sentence a non-specialist can follow */
+      summary: z.string(),
+      /** The single number worth remembering */
+      stat: z.object({ value: z.string(), label: z.string() }).optional(),
+      metrics: z.array(z.string()).default([]),
+      tags: z.array(z.string()).default([]),
+      /** Omit when there is no public repo */
+      repo: z.string().url().optional(),
+      /** Live deployment or demo video */
+      demo: z.string().url().optional(),
+      demoLabel: z.string().default('Live demo'),
+      /** Large card at the top of the section */
+      featured: z.boolean().default(false),
+      /** Picture for the card and case study; see components/visuals */
+      visual: z.enum(['ring', 'match', 'fields', 'gap', 'liveness', 'checker']).optional(),
+      order: z.number(),
+
+      /* Case study. Setting `problem` creates a page at /projects/<slug>/.
+         These support **bold** inline markdown. */
+      role: z.string().optional(),
+      problem: z.string().optional(),
+      approach: z.array(z.string()).default([]),
+      results: z.array(z.string()).default([]),
+      /** Honest caveat shown under the results */
+      note: z.string().optional(),
+    })
+    .refine((p) => !p.problem || (p.approach.length > 0 && p.results.length > 0), {
+      message: 'A project with `problem` also needs `approach` and `results`.',
+    }),
 });
 
 const research = defineCollection({
@@ -78,6 +94,8 @@ const achievements = defineCollection({
   schema: z.object({
     id: z.string(),
     title: z.string(),
+    /** The figure to remember, shown large */
+    stat: z.string(),
     /** Supports **bold** inline markdown */
     body: z.string(),
   }),

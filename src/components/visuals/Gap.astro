@@ -1,0 +1,78 @@
+---
+/**
+ * Paridhi: circles show how far each public service reaches. The place none of
+ * them reaches is the answer. The town is invented.
+ */
+const services = [
+  { x: 132, y: 116, r: 92, label: 'School' },
+  { x: 262, y: 262, r: 104, label: 'Clinic' },
+  { x: 372, y: 96, r: 84, label: 'Park' },
+  { x: 92, y: 318, r: 78, label: 'Library' },
+  { x: 566, y: 322, r: 88, label: 'School' },
+].map((s, i) => ({ ...s, i }));
+
+const across = [
+  'M-10 62 C 160 40, 330 84, 650 46',
+  'M-10 178 C 130 160, 320 208, 650 168',
+  'M-10 258 C 190 276, 420 232, 650 268',
+  'M-10 352 C 200 334, 380 372, 650 346',
+];
+const down = [
+  'M70 -10 C 52 130, 92 270, 60 410',
+  'M196 -10 C 214 120, 172 280, 204 410',
+  'M318 -10 C 300 150, 344 260, 312 410',
+  'M440 -10 C 462 140, 420 290, 452 410',
+  'M556 -10 C 540 120, 584 270, 548 410',
+];
+---
+
+<svg class="gap" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-visual>
+  <defs>
+    <radialGradient id="reach">
+      <stop offset="0" stop-color="#FFB865" stop-opacity="0.34" />
+      <stop offset="0.75" stop-color="#FFB865" stop-opacity="0.12" />
+      <stop offset="1" stop-color="#FFB865" stop-opacity="0.02" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="#170F1C" />
+  <path class="river" d="M-20 226 C 110 196, 180 330, 330 318 S 520 214, 660 236" />
+  <g class="roads">{[...across, ...down].map((d, i) => <path d={d} class={i % 4 === 1 ? 'main' : ''} />)}</g>
+
+  {services.map((s) => (
+    <g class="service" style={`--i:${s.i}; transform-origin:${s.x}px ${s.y}px`}>
+      <circle class="reach" cx={s.x} cy={s.y} r={s.r} />
+      <circle class="pin" cx={s.x} cy={s.y} r="5.5" />
+      <text x={s.x + 13} y={s.y + 5}>{s.label}</text>
+    </g>
+  ))}
+
+  <g class="missing">
+    <circle class="ripple" cx="494" cy="160" r="66" />
+    <circle class="hole" cx="494" cy="160" r="66" />
+    <path class="plus" d="M494 146v28 M480 160h28" />
+    <text x="494" y="206" text-anchor="middle">No clinic here</text>
+  </g>
+</svg>
+
+<style>
+  .gap { display: block; width: 100%; height: 100%; font-family: var(--f-body); }
+  .roads path { fill: none; stroke: #FFF6E6; stroke-opacity: .1; stroke-width: 3; }
+  .roads .main { stroke-opacity: .17; stroke-width: 6; }
+  .river { fill: none; stroke: var(--water); stroke-opacity: .34; stroke-width: 24; stroke-linecap: round; }
+  .reach { fill: url(#reach); stroke: var(--gold); stroke-opacity: .42; }
+  .pin { fill: var(--gold); }
+  .service text { font-size: 14.5px; fill: var(--text-2); }
+  .hole { fill: rgba(230, 58, 109, .13); stroke: var(--ir); stroke-width: 2.4; stroke-dasharray: 7 7; }
+  .ripple { fill: none; stroke: var(--ir); stroke-width: 1.6; opacity: 0; transform-origin: 494px 160px; }
+  .plus { fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; }
+  .missing text { font-size: 17px; fill: #fff; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .service { animation: reachOut .95s calc(var(--i) * .45s) var(--ease) backwards; }
+    .missing { animation: gapShow .6s 3s backwards; }
+    .ripple { animation: gapRipple 2.4s 3.2s ease-out infinite; }
+  }
+  @keyframes reachOut { from { opacity: 0; transform: scale(.2); } }
+  @keyframes gapShow { from { opacity: 0; } }
+  @keyframes gapRipple { from { opacity: .8; transform: none; } to { opacity: 0; transform: scale(1.5); } }
+</style>

@@ -111,8 +111,20 @@ export function initHeroParallax(hero: HTMLElement): () => void {
   // Only track a real pointer. Touch drags would fight the scroll.
   const fine = window.matchMedia('(pointer: fine)');
 
+  // On a touch screen the figure glances at the copy by itself, once, and then
+  // toward wherever the visitor taps.
+  let glance = 0;
+  function onTap(e: PointerEvent): void {
+    targetT = e.clientX / window.innerWidth;
+    start();
+  }
+
   function bind(): void {
-    if (!fine.matches) return;
+    if (!fine.matches) {
+      hero.addEventListener('pointerdown', onTap, { passive: true });
+      glance ||= window.setTimeout(() => { targetT = 0.2; start(); }, 2600);
+      return;
+    }
     window.addEventListener('pointermove', onMove, { passive: true });
     hero.addEventListener('pointerleave', onLeave, { passive: true });
   }
@@ -120,6 +132,7 @@ export function initHeroParallax(hero: HTMLElement): () => void {
   function unbind(): void {
     window.removeEventListener('pointermove', onMove);
     hero.removeEventListener('pointerleave', onLeave);
+    hero.removeEventListener('pointerdown', onTap);
   }
 
   // Stop entirely once the hero scrolls away — no work for a scene nobody sees.

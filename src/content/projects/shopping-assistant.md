@@ -1,15 +1,12 @@
 ---
-title: "WalmartGenie — AI Shopping Assistant"
-icon: "🛒"
+title: "WalmartGenie: AI Shopping Assistant"
 cat: web
-lang: TypeScript
-langDot: ts
+lang: React Native
 badge: "Walmart Sparkathon 2025"
-tags: [React Native, OpenAI, Gemini, Firebase, AR Try-On]
+summary: "A mobile shopping assistant that finds overlooked products from a plain-language request, with virtual try-on."
+tags: [React Native, OpenAI, Gemini, Firebase]
 repo: "https://github.com/Shreyansh-G/Shopping-AssistantAI"
 demo: "https://www.youtube.com/watch?v=TFmY_R624Ew"
-demoLabel: Demo Video
-order: 5
+demoLabel: Demo video
+order: 12
 ---
-
-GPT + Gemini APIs surface hidden-gem products, trending picks and best deals in seconds. Features virtual AR try-on for fashion items and a Firebase real-time backend.

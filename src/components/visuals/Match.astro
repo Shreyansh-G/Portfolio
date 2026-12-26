@@ -1,0 +1,80 @@
+---
+/**
+ * Entity resolution: messy records of one business find each other, and the
+ * look-alikes are cut away. The company is made up.
+ *
+ * Base styles are the finished picture; the animation only replays how it got
+ * there, so it still reads with motion turned off.
+ */
+const records = [
+  { text: 'ACME STEEL WRKS PVT LTD', match: true },
+  { text: 'Acme Steel Traders', match: false },
+  { text: 'एक्मी स्टील वर्क्स', match: true },
+  { text: 'acme stl. works, pune', match: true },
+  { text: 'Apex Steel Works', match: false },
+].map((r, i) => {
+  const y = 72 + i * 64;
+  const end = r.match ? 'M306 Y C 390 Y, 380 200, 430 200' : 'M306 Y C 340 Y, 352 Y, 366 Y2';
+  return { ...r, y, d: end.replaceAll('Y2', String(y + (y < 200 ? 9 : -9))).replaceAll('Y', String(y)), i };
+});
+---
+
+<svg class="match" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-visual>
+  <defs>
+    <radialGradient id="match-glow" cx="0.82" cy="0.5" r="0.55">
+      <stop offset="0" stop-color="#FFB865" stop-opacity="0.2" />
+      <stop offset="1" stop-color="#FFB865" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="#170F1C" />
+  <rect width="640" height="400" fill="url(#match-glow)" />
+
+  {records.map((r) => (
+    <g class={r.match ? 'rec is-match' : 'rec is-not'} style={`--i:${r.i}`}>
+      <path class="rec-line" d={r.d} pathLength="1" />
+      <text class="rec-text" x="290" y={r.y + 6} text-anchor="end">{r.text}</text>
+      {!r.match && <path class="rec-cut" d={`M352 ${r.y + 26} L384 ${r.y - 26}`} pathLength="1" />}
+    </g>
+  ))}
+
+  <g class="one">
+    <rect x="430" y="162" width="172" height="76" />
+    <text class="one-name" x="516" y="198" text-anchor="middle">Acme Steel Works</text>
+    <text class="one-note" x="516" y="220" text-anchor="middle">one business</text>
+  </g>
+</svg>
+
+<style>
+  .match { display: block; width: 100%; height: 100%; font-family: var(--f-body); }
+  .rec-text { font-size: 17px; fill: var(--text-2); }
+  .is-match .rec-text { fill: var(--text-1); }
+  .is-not .rec-text { fill: #7C6A78; }
+  .rec-line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 1; }
+  .is-not .rec-line { stroke: #7C6A78; stroke-width: 1.5; }
+  .rec-cut { fill: none; stroke: var(--ir); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; filter: drop-shadow(0 0 6px rgba(230, 58, 109, .9)); }
+  .one rect { fill: rgba(255, 184, 101, .1); stroke: var(--gold); stroke-width: 1.5; }
+  .one-name { font-family: var(--f-display); font-size: 23px; fill: var(--text-1); }
+  .one-note { font-size: 13.5px; fill: var(--gold); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rec-line { animation: matchDraw 9s calc(var(--i) * .42s) var(--ease) infinite backwards; }
+    .rec-cut { animation: matchCut 9s calc(var(--i) * .42s) var(--ease) infinite backwards; }
+    .one { animation: matchOne 9s 1.1s var(--ease) infinite backwards; transform-origin: 516px 200px; }
+  }
+  @keyframes matchDraw {
+    0%, 4% { stroke-dashoffset: 1; opacity: 1; }
+    16%, 90% { stroke-dashoffset: 0; opacity: 1; }
+    97%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @keyframes matchCut {
+    0%, 17% { stroke-dashoffset: 1; opacity: 0; }
+    18% { stroke-dashoffset: 1; opacity: 1; }
+    21%, 90% { stroke-dashoffset: 0; opacity: 1; }
+    97%, 100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+  @keyframes matchOne {
+    0%, 5% { opacity: .25; transform: scale(.97); }
+    16%, 86% { opacity: 1; transform: none; }
+    100% { opacity: .25; transform: scale(.97); }
+  }
+</style>

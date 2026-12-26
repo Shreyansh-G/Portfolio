@@ -1,58 +1,56 @@
 ---
 import { SITE, HERO, LINKS } from '../config';
-import { inlineMd } from '../utils/inline-md';
 import HeroScene from './HeroScene.astro';
+
+const first = HERO.finds[0];
 ---
 
 <section id="hero">
-  {/* Replaces the painted 2D canvas that used to back the hero. The rest of
-      the page keeps its theme — the orbital field still carries the palette
-      down behind every section below this one. */}
   <HeroScene />
+  <canvas class="hero-embers" id="hero-embers" aria-hidden="true"></canvas>
 
   <div class="hero-copy">
-    <div class="hero-eyebrow">{SITE.tagline}</div>
+    <p class="hero-eyebrow">{SITE.tagline}</p>
 
     <h1 class="hero-name">
-      <span>{HERO.firstName}</span><span class="name-accent">{HERO.lastName}</span>
+      <span>{HERO.firstName}</span> <span class="name-accent">{HERO.lastName}</span>
     </h1>
 
-    <div class="hero-rule"></div>
-
-    <div class="hero-subtitle-wrap">
-      <span class="subtitle-prefix">{HERO.subtitlePrefix}</span><span
-        id="typed-text"
-        class="typed-highlight"
-        data-phrases={JSON.stringify(HERO.typedPhrases)}></span><span class="cursor-blink">|</span>
-    </div>
-
-    <p class="hero-bio" set:html={inlineMd(HERO.bio)} />
-
-    <div class="hero-chips">
-      {HERO.chips.map((chip) => (
-        <div class="chip">
-          <span class={`chip-num${chip.countUp ? ' counter' : ''}`} data-target={chip.countUp ? chip.num : undefined}>
-            {chip.countUp ? '0' : chip.num}
-          </span>
-          {chip.plus && <span class="chip-plus">+</span>}
-          <span class="chip-label">{chip.label}</span>
-        </div>
-      ))}
+    {/* One sentence that keeps finishing itself with real work. Script adds the
+        rotation; without it the first line simply stands. */}
+    <div class="hero-find" id="hero-find" data-finds={JSON.stringify(HERO.finds)}>
+      <p class="find-line">
+        I find{' '}
+        <a class="find-link" href={first.href}>
+          <span class="find-what">{first.what}</span>{' '}
+          <span class="find-where">{first.where}</span>
+        </a>
+      </p>
+      <div class="find-ticks" role="group" aria-label="Choose an example" hidden>
+        {HERO.finds.map((f) => (
+          <button type="button" aria-label={`I find ${f.what} ${f.where}`}><span></span></button>
+        ))}
+      </div>
     </div>
 
     <div class="hero-ctas">
-      <a href={SITE.resume} target="_blank" rel="noopener" class="btn-primary">Download Résumé ↓</a>
-      <a href="#projects" class="btn-secondary">View Projects</a>
-      <a href={`mailto:${LINKS.email}`} class="btn-ghost">Email Me</a>
+      <a href={SITE.resume} download={SITE.resumeName} class="btn-primary">Download résumé ↓</a>
+      <a href="#projects" class="btn-secondary" data-slash>See my work</a>
+      <a href={LINKS.github} target="_blank" rel="noopener" class="btn-ghost">GitHub ↗</a>
     </div>
 
-    {/* Location and graduation date are the two things recruiters filter on
-        first, and neither appeared anywhere on the page before. */}
     <p class="hero-availability">
       <span class="ha-dot" aria-hidden="true"></span>
       {SITE.availability} · {SITE.location} · Graduating {SITE.graduation}
     </p>
   </div>
 
-  <div class="hero-scroll" aria-hidden="true"><span></span></div>
+  <ul class="hero-proof">
+    {HERO.proof.map((p) => (
+      <li>
+        <strong>{p.name}</strong>
+        <span>{p.detail}</span>
+      </li>
+    ))}
+  </ul>
 </section>

@@ -1,40 +1,32 @@
 ---
-import { inlineMd } from '../utils/inline-md';
 import SectionHead from './SectionHead.astro';
 
 const education = [
-  { label: 'B.Tech, Electronics & Communication', place: 'NIT Patna', score: 'CGPA 8.38', year: '2023 — 2027' },
+  { label: 'B.Tech, Electronics & Communication', place: 'NIT Patna', score: 'CGPA 8.30', year: '2023 — 2027' },
   { label: 'Senior Secondary', place: 'D.A.V. Public School, RBTSJ', score: '95.0%', year: '2022' },
-  { label: 'Secondary', place: 'D.A.V. Public School, RBTSJ', score: '94.67%', year: '2020' },
-];
-
-const focus = [
-  'Machine Learning',
-  'Graph Learning',
-  'Computer Vision',
-  'Remote Sensing',
-  'React / TypeScript',
-  'C++ / Algorithms',
-];
-
-const standfirst =
-  'Electronics and Communication undergraduate at NIT Patna, working across machine learning research and full-stack engineering.';
-
-const body = [
-  'My research combines **graph structure with language models**. At the BioML Lab I co-authored a **MIND 2025** paper fusing BERT text embeddings with Node2Vec citation-graph embeddings, reaching **90.56% accuracy** on the ACL Citation Sentiment Corpus.',
-  'For an **ISRO-sponsored** project I am first author on an **IEEE MIGARS 2026** paper benchmarking eight models across three sensor configurations over 204 plot-disjoint wheat fields in Bihar. My Transformer, **PhenoCrop-Presto**, reaches **macro-F1 0.7765** — 0.061 above the strongest baseline — and the benchmark shows deep models *lose* accuracy under SAR–optical fusion while classical models *gain*.',
-  'I also build and ship. **Paridhi** is a civic-infrastructure PWA with a LangGraph discovery agent and zero-token semantic search — it took a six-person team I led to the **India Innovates 2026** national finals. **MiniStream** is a full-stack MERN streaming app. Both are deployed and public.',
+  { label: 'Secondary', place: 'D.A.V. Public School, RBTSJ', score: '95.6%', year: '2020' },
 ];
 ---
 
 <section id="about">
   <div class="container">
-    <SectionHead label="About" title="Profile" index="01" />
+    <SectionHead title="About" />
 
     <div class="editorial">
       <div class="ed-main">
-        <p class="standfirst">{standfirst}</p>
-        {body.map((para) => <p class="ed-body" set:html={inlineMd(para)} />)}
+        <p class="standfirst">
+          Electronics and Communication undergraduate at NIT Patna, working across machine learning
+          research and full-stack engineering.
+        </p>
+        <p class="ed-body">
+          Most of my projects ask the same question: what is hidden in here? A laundering ring among
+          five million payments. A crop’s growth stage behind the clouds. A bad order, before it reaches
+          the exchange.
+        </p>
+        <p class="ed-body">
+          I like to build the model, test it on data it has never seen, and then put it online so
+          anyone can check it.
+        </p>
       </div>
 
       <aside class="ed-side">
@@ -45,22 +37,15 @@ const body = [
               {education.map((row) => (
                 <tr>
                   <td class="lg-year">{row.year}</td>
-                  <td>
+                  <th scope="row">
                     <span class="lg-title">{row.label}</span>
                     <span class="lg-sub">{row.place}</span>
-                  </td>
+                  </th>
                   <td class="lg-score">{row.score}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-
-        <div class="ed-block">
-          <h3 class="ed-label">Focus</h3>
-          <ul class="focus-list">
-            {focus.map((f) => <li>{f}</li>)}
-          </ul>
         </div>
 
         <div class="ed-block">

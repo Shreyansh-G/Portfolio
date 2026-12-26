@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import Visual from '../../components/visuals/Visual.astro';
+import { SITE } from '../../config';
+import { inlineMd } from '../../utils/inline-md';
+
+/** Only projects with a `problem` get a page; the rest link straight out. */
+export async function getStaticPaths() {
+  const cases = (await getCollection('projects'))
+    .filter((p) => p.data.problem)
+    .sort((a, b) => a.data.order - b.data.order);
+  return cases.map((p, i) => {
+    const next = cases[(i + 1) % cases.length]!;
+    return {
+      params: { slug: p.id },
+      props: { data: p.data, next: { href: `/projects/${next.id}/`, title: next.data.title } },
+    };
+  });
+}
+
+const { data, next } = Astro.props;
+---
+
+<Base title={`${data.title} · ${SITE.name}`} description={data.summary}>
+  <Nav home="/" />
+  <main id="main" class="case">
+    <div class="container">
+      <a class="case-back" href="/#projects">← All projects</a>
+
+      <div class:list={['case-top', { 'has-visual': data.visual }]}>
+        <header>
+          {data.badge && <p class="proj-badge">{data.badge}</p>}
+          <h1 class="case-title">{data.title}</h1>
+          <p class="case-summary">{data.summary}</p>
+          {data.role && <p class="case-role">{data.role}</p>}
+          <div class="case-links">
+            {data.demo && <a class="btn-primary" href={data.demo} target="_blank" rel="noopener">{data.demoLabel} ↗</a>}
+            {data.repo && <a class="btn-secondary" href={data.repo} target="_blank" rel="noopener">View code ↗</a>}
+          </div>
+        </header>
+        {data.visual && <div class={`case-visual is-${data.visual}`}><Visual name={data.visual} /></div>}
+      </div>
+
+      <div class="case-facts">
+        {data.stat && (
+          <p class="proj-stat">
+            <span class="proj-stat-v">{data.stat.value}</span>
+            <span class="proj-stat-l">{data.stat.label}</span>
+          </p>
+        )}
+        <ul>{data.metrics.map((m) => <li>{m}</li>)}</ul>
+      </div>
+
+      <section class="case-block">
+        <h2>The problem</h2>
+        <p set:html={inlineMd(data.problem!)} />
+      </section>
+      <section class="case-block">
+        <h2>The approach</h2>
+        <ol>{data.approach.map((s) => <li set:html={inlineMd(s)} />)}</ol>
+      </section>
+      <section class="case-block">
+        <h2>The result</h2>
+        <div>
+          <ul>{data.results.map((s) => <li set:html={inlineMd(s)} />)}</ul>
+          {data.note && <p class="case-note">{data.note}</p>}
+        </div>
+      </section>
+      <section class="case-block">
+        <h2>Built with</h2>
+        <p>{data.tags.join(' · ')}</p>
+      </section>
+
+      <a class="case-next" href={next.href}>
+        <span>Next project</span>
+        <strong>{next.title} →</strong>
+      </a>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  import '../../scripts/main.ts';
+</script>

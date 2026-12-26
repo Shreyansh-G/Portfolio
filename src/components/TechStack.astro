@@ -1,37 +1,35 @@
 ---
 import { getCollection } from 'astro:content';
+import source from '../data/techstack.json';
 import SectionHead from './SectionHead.astro';
 
-const categories = await getCollection('techstack');
+// Collections come back sorted by id, so restore the order written in the JSON.
+const rank = new Map(source.map((c, i) => [c.id, i]));
+const categories = (await getCollection('techstack')).sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
 
-// Self-assessed percentage bars claimed a precision that does not exist and
-// made this the tallest section on the page. Names only now — a reader scans
-// for whether a tool is present, not for a number you assigned yourself.
-const extras = [
-  'Pandas', 'NumPy', 'SciPy', 'Matplotlib', 'Seaborn', 'TensorBoard',
-  'Gradio', 'Streamlit', 'Flask', 'FastAPI', 'REST APIs', 'MySQL',
-  'Rasterio', 'GeoPandas', 'MATLAB', 'LaTeX', 'Tailwind', 'Vite', 'Astro',
+const rows = [
+  ...categories.map((c) => ({ label: c.data.category, items: c.data.items.map((i) => i.name) })),
+  {
+    label: 'Data & Deployment',
+    items: [
+      'Pandas', 'NumPy', 'SciPy', 'Matplotlib', 'Seaborn', 'TensorBoard', 'XGBoost', 'ONNX Runtime',
+      'Docker', 'Gradio', 'Streamlit', 'Flask', 'FastAPI', 'Rasterio', 'GeoPandas', 'Tailwind', 'Vite', 'Astro',
+    ],
+  },
 ];
 ---
 
 <section id="techstack">
   <div class="container">
-    <SectionHead label="Tooling" title="Tech Stack" index="05" />
+    <SectionHead title="Tech Stack" />
 
-    <div class="stack-grid">
-      {categories.map((cat) => (
-        <div class="stack-col">
-          <h3 class="ed-label">{cat.data.category}</h3>
-          <ul class="stack-list">
-            {cat.data.items.map((item) => <li>{item.name}</li>)}
-          </ul>
+    <dl class="stack-list">
+      {rows.map((row) => (
+        <div class="stack-row">
+          <dt>{row.label}</dt>
+          <dd>{row.items.join(', ')}</dd>
         </div>
       ))}
-    </div>
-
-    <div class="stack-extras">
-      <h3 class="ed-label">Also</h3>
-      <p>{extras.join(' · ')}</p>
-    </div>
+    </dl>
   </div>
 </section>

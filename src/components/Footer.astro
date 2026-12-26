@@ -1,28 +1,11 @@
 ---
-import { SITE, LINKS } from '../config';
+import { SITE } from '../config';
 
 const year = new Date().getFullYear();
-
-const links = [
-  { href: LINKS.github, label: 'GitHub' },
-  { href: LINKS.kaggle, label: 'Kaggle' },
-  { href: LINKS.linkedin, label: 'LinkedIn' },
-  { href: SITE.resume, label: 'Résumé' },
-];
 ---
 
 <footer>
   <div class="footer-inner">
-    <div class="footer-logo">{SITE.name}</div>
-    <p class="footer-tagline">{SITE.tagline}</p>
-    <div class="footer-links">
-      {links.map((link, i) => (
-        <>
-          {i > 0 && <span>·</span>}
-          <a href={link.href} target="_blank" rel="noopener">{link.label}</a>
-        </>
-      ))}
-    </div>
     <p class="footer-copy">© {year} {SITE.name} · Built with Astro</p>
 
     {/* CC BY 4.0 requires crediting the creator, linking the licence, and
@@ -34,19 +17,3 @@ const links = [
     </p>
   </div>
 </footer>
-
-<style>
-  .footer-credit {
-    margin-top: .5rem;
-    font-family: var(--f-mono);
-    font-size: .58rem;
-    letter-spacing: .04em;
-    color: var(--text-3);
-  }
-  .footer-credit a {
-    color: var(--text-2);
-    border-bottom: 1px solid var(--rule-soft);
-    transition: color var(--t), border-color var(--t);
-  }
-  .footer-credit a:hover { color: var(--gold); border-color: var(--gold); }
-</style>

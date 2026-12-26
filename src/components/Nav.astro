@@ -1,10 +1,16 @@
 ---
-import { SITE, LINKS, NAV_ITEMS } from '../config';
+import { SITE, NAV_ITEMS } from '../config';
+
+interface Props {
+  /** Pass "/" on sub-pages so section links lead back to the home page */
+  home?: string;
+}
+const { home = '' } = Astro.props;
 ---
 
 <nav id="navbar">
   <div class="nav-inner">
-    <a class="nav-logo" href="#hero">{SITE.initials}<span class="logo-dot">.</span></a>
+    <a class="nav-logo" href={`${home}#hero`}>{SITE.initials}<span class="logo-dot">.</span></a>
     <button
       class="nav-hamburger"
       id="hamburger"
@@ -16,12 +22,12 @@ import { SITE, LINKS, NAV_ITEMS } from '../config';
     </button>
     <ul class="nav-links" id="nav-links">
       {NAV_ITEMS.map((item) => (
-        <li><a href={item.href}>{item.label}</a></li>
+        <li><a href={`${home}${item.href}`}>{item.label}</a></li>
       ))}
     </ul>
     <div class="nav-actions">
-      <a class="nav-resume" href={SITE.resume} target="_blank" rel="noopener">Résumé ↓</a>
-      <a class="nav-cta" href={LINKS.github} target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="nav-resume" href={SITE.resume} target="_blank" rel="noopener">Résumé ↗</a>
+      <a class="nav-cta" href={`${home}#contact`}>Get in touch</a>
     </div>
   </div>
 </nav>

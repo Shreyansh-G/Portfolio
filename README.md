@@ -24,18 +24,26 @@ Create `src/content/projects/<slug>.md`:
 ```markdown
 ---
 title: My New Project
-icon: "🚀"
-cat: ai              # ai | nlp | web | systems  (must match a filter button)
+cat: ai              # ai | graph | web | systems  (must match a filter button)
 lang: PyTorch
-langDot: python      # python | jupyter | react | ts | js | cpp
-badge: "⭐ Featured" # optional
-metrics: ["92% acc"] # optional
+summary: "One plain-English sentence."
+stat: { value: "92%", label: "accuracy" }   # optional, the one number to remember
+badge: "Live"                               # optional
 tags: [PyTorch, CUDA]
-repo: "https://github.com/Shreyansh-G/my-project"
-order: 9             # lower = shown first
----
+repo: "https://github.com/Shreyansh-G/my-project"   # optional
+demo: "https://..."                                 # optional
+featured: false      # true = large card at the top; give it a `visual` too
+visual: ring         # optional picture: ring | match | fields | gap | liveness | checker
+order: 16            # lower = shown first
 
-One-paragraph description. This markdown body becomes the card text.
+# Optional case study. Setting `problem` creates /projects/<slug>/
+problem: "What was hard, and for whom."
+approach: ["Step one.", "Step two."]
+results: ["**92%** on unseen data."]
+metrics: ["Shown beside the main number"]
+role: "Team lead"
+note: "Any honest caveat."
+---
 ```
 
 ### A new publication
@@ -48,20 +56,19 @@ wherever it matches `SITE.author` in `src/config.ts`.
 title: Paper Title
 venue: NeurIPS 2027
 status: accepted          # accepted | ongoing
-statusLabel: "✓ Accepted"
+statusLabel: "Accepted"
 authors: ["Co Author", "Shreyansh Gupta"]
 abstract: "Supports **bold**."
 tags: [GNN]
 link: "https://..."       # optional
-featured: true            # gives it the wide highlighted card
 order: 1
 ---
 ```
 
 ### A new role
 
-Create `src/content/experience/<slug>.md`. Keep `side` alternating
-(`right`, `left`, `right`, …) in `order` sequence or the timeline looks lopsided.
+Create `src/content/experience/<slug>.md`. `roleClass` and `side` are still
+required by the schema but no longer change how an entry looks.
 
 ```markdown
 ---
@@ -79,21 +86,36 @@ order: 1
 ---
 ```
 
-### Achievements, tech stack, roadmap, Kaggle
+### Achievements, tech stack, Kaggle
 
 Single JSON arrays — add an object, keep `id` unique:
 
 | File | Drives |
 |---|---|
-| `src/data/achievements.json` | Achievements grid |
-| `src/data/techstack.json` | Tech Stack bars (`level` is 0–100) |
-| `src/data/roadmap.json` | Career roadmap (`state`: `done` / `active` / `todo`) |
-| `src/data/kaggle.json` | Kaggle notebook cards |
+| `src/data/achievements.json` | Achievements grid (`stat` is the large figure) |
+| `src/data/techstack.json` | Tech Stack rows |
+| `src/data/kaggle.json` | Kaggle notebook list |
 
 ### Name, links, hero copy, nav
 
-All in [`src/config.ts`](src/config.ts) — `SITE`, `LINKS`, `HERO`, `NAV_ITEMS`,
-`PROJECT_FILTERS`. The résumé path, typed phrases and hero stat chips live here.
+All in [`src/config.ts`](src/config.ts) — `SITE`, `LINKS`, `HERO`, `HIRING`,
+`NAV_ITEMS`, `PROJECT_FILTERS`. The résumé path lives here too.
+
+- `HERO.finds` is the rotating "I find …" sentence; `HERO.proof` is the row of names under it.
+- `HIRING` is the "What are you hiring for?" picker: three proofs and an email subject per role.
+
+After changing the name, tagline or graduation date, change them in
+`scripts/make-og.mjs` as well and run `npm run og` to redraw the link preview.
+
+---
+
+## Deploying
+
+```bash
+npm run build
+npx netlify-cli deploy --dir=dist --no-build          # preview link
+npx netlify-cli deploy --prod --dir=dist --no-build   # the real site
+```
 
 ---
 
@@ -101,28 +123,28 @@ All in [`src/config.ts`](src/config.ts) — `SITE`, `LINKS`, `HERO`, `NAV_ITEMS`
 
 ```
 src/
-├─ config.ts            identity, links, hero copy  ← edit me first
+├─ config.ts            identity, links, hero copy, role picker  ← edit me first
 ├─ content.config.ts    collection schemas
 ├─ content/             projects · research · experience  (markdown)
-├─ data/                achievements · techstack · roadmap · kaggle (JSON)
-├─ components/          one per section + icons/
+├─ data/                achievements · techstack · kaggle · hero layers · ring puzzle
+├─ components/          one per section + visuals/ (project pictures) + icons/
 ├─ layouts/Base.astro   <head>, SEO, JSON-LD, fonts
-├─ pages/index.astro    section order
-├─ scripts/             main.ts · three-scene.ts
-├─ styles/global.css    original design, unmodified above the ADDITIONS block
+├─ pages/               index (section order) · projects/[slug] (case studies) · 404
+├─ scripts/             main.ts, which loads the others when they are needed
+├─ styles/global.css    all shared styles
 └─ utils/inline-md.ts   **bold** → <strong>, HTML-escaped
-public/                 résumé PDF, favicon, robots.txt
+public/                 résumé PDF, hero artwork, link preview, favicon, robots.txt
 ```
 
 ## Notes
 
 - **`site` in `astro.config.mjs` must match the real deployed domain.** It is
   what `sitemap-index.xml`, `robots.txt` and the `og:url` tag are built from.
-- three.js is loaded through a dynamic `import()`, so it is a separate chunk
-  (~116 KB gzip) fetched after paint — and skipped entirely for visitors with
-  `prefers-reduced-motion: reduce`. Critical path is ~15 KB gzip.
-- Fira Code is pinned to its latin subset; the default entrypoint also ships
-  Cyrillic/Greek faces this site never renders.
+- No framework ships to the browser. The project pictures are drawn in SVG and
+  canvas, and each one's script loads just before it is needed. Animations pause
+  off screen and switch off for `prefers-reduced-motion: reduce`.
+- The hero artwork is by Alexander Plaks under CC BY 4.0. Keep the credit in
+  the footer and on the link preview.
 - `netlify.toml` sets immutable caching for `/_astro/*` plus a CSP. If you add
   a third-party script or an external image host, the CSP must be widened or
   the browser will block it.

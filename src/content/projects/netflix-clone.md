@@ -1,14 +1,12 @@
 ---
-title: "MiniStream — Full-Stack Streaming App"
-icon: "🎬"
+title: "MiniStream: Streaming App"
 cat: web
 lang: MERN
-langDot: js
 badge: "Live"
-tags: [MongoDB, Express, React, Node.js, JWT, Zustand, Tailwind, TMDB API]
+summary: "A full-stack Netflix-style app with secure login, film and TV browsing, trailers and search history."
+metrics: ["Full-stack", "JWT auth"]
+tags: [MongoDB, Express, React, Node.js, TMDB API]
 repo: "https://github.com/Shreyansh-G/Netflix-Clone"
 demo: "https://ministream-gg.netlify.app/"
-order: 2
+order: 10
 ---
-
-Full-stack MERN streaming application with JWT authentication stored in httpOnly cookies (bcrypt-hashed), protected REST routes, TMDB-powered movie and TV browsing, trailer playback and per-user search history.

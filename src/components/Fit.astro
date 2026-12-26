@@ -1,0 +1,73 @@
+---
+import { HIRING, LINKS, SITE } from '../config';
+
+/**
+ * Answers the only question a recruiter arrives with. Tabs on the left, three
+ * proofs on the right, and an email that already has its subject line.
+ *
+ * All panels share one grid cell, so switching never moves the page.
+ */
+const mail = (subject: string) =>
+  `mailto:${LINKS.email}?subject=${encodeURIComponent(`${subject} for ${SITE.name}`)}`;
+---
+
+<section id="fit">
+  <div class="container fit" id="fit-root">
+    <div class="fit-ask">
+      <h2 class="fit-title">What are you hiring for?</h2>
+      <div class="fit-tabs" role="tablist" aria-label="Role">
+        {HIRING.map((role, i) => (
+          <button
+            class="fit-tab"
+            type="button"
+            role="tab"
+            id={`fit-tab-${role.key}`}
+            aria-controls={`fit-${role.key}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            {role.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="fit-panels">
+      {HIRING.map((role, i) => (
+        <div
+          class={`fit-panel${i === 0 ? ' is-on' : ''}`}
+          role="tabpanel"
+          id={`fit-${role.key}`}
+          aria-labelledby={`fit-tab-${role.key}`}
+          inert={i === 0 ? undefined : true}
+        >
+          <p class="fit-pitch">{role.pitch}</p>
+          <ul class="fit-proof">
+            {role.proof.map((p) => {
+              const out = p.href.startsWith('http');
+              return (
+                <li>
+                  <a href={p.href} target={out ? '_blank' : undefined} rel={out ? 'noopener' : undefined}>
+                    <span class="fit-value">{p.value}</span>{' '}
+                    <span class="fit-text">
+                      {p.text}
+                      <span class="fit-source">{p.source} {out ? '↗' : '→'}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <a class="btn-primary" href={mail(role.subject)}>{role.cta}</a>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <noscript>
+    <style>
+      .fit-tabs { display: none; }
+      .fit-panel { grid-area: auto !important; opacity: 1 !important; visibility: visible !important; }
+    </style>
+  </noscript>
+</section>
